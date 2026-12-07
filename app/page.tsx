@@ -9,21 +9,34 @@ interface Message {
   imagePreview?: string;
 }
 
+interface ChatSession {
+  id: string;
+  title: string;
+  messages: Message[];
+  updatedAt: number;
+}
+
 export default function EvoAI() {
   const [userName, setUserName] = useState<string>("");
   const [nameInput, setNameInput] = useState<string>("");
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
 
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
+  const [aiMode, setAiMode] = useState<"smart" | "friendly" | "tutor">("smart");
+
   const [input, setInput] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   const [chatCount, setChatCount] = useState<number>(0);
   const [isPro, setIsPro] = useState<boolean>(false);
   const [showPaywall, setShowPaywall] = useState<boolean>(false);
   const [showMenu, setShowMenu] = useState<boolean>(false);
+  const [showSidebar, setShowSidebar] = useState<boolean>(false);
   const [gcashRef, setGcashRef] = useState<string>("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -35,6 +48,7 @@ export default function EvoAI() {
     const savedName = localStorage.getItem("evoai_user");
     const savedCount = localStorage.getItem("evoai_count");
     const savedPro = localStorage.getItem("evoai_pro");
+    const savedSessions = localStorage.getItem("evoai_sessions");
 
     if (savedName) {
       setUserName(savedName);
@@ -42,11 +56,90 @@ export default function EvoAI() {
     }
     if (savedCount) setChatCount(parseInt(savedCount, 10));
     if (savedPro === "true") setIsPro(true);
+    if (savedSessions) {
+      try {
+        setSessions(JSON.parse(savedSessions) as ChatSession[]);
+      } catch {
+        // ignore invalid storage
+      }
+    }
   }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const saveSessionToStorage = (
+    sessionId: string,
+    updatedMessages: Message[]
+  ) => {
+    if (updatedMessages.length === 0) return;
+    const firstUserMsg = updatedMessages.find((m) => m.role === "user");
+    const title = firstUserMsg?.content
+      ? firstUserMsg.content.slice(0, 32) +
+        (firstUserMsg.content.length > 32 ? "..." : "")
+      : "Image Chat";
+
+    setSessions((prev) => {
+      const existingIndex = prev.findIndex((s) => s.id === sessionId);
+      const cleanMessages = updatedMessages.map((m) => ({
+        role: m.role,
+        content: m.content,
+      }));
+      let nextSessions: ChatSession[];
+      if (existingIndex >= 0) {
+        nextSessions = [...prev];
+        nextSessions[existingIndex] = {
+          ...nextSessions[existingIndex],
+          title,
+          messages: cleanMessages,
+          updatedAt: Date.now(),
+        };
+      } else {
+        nextSessions = [
+          {
+            id: sessionId,
+            title,
+            messages: cleanMessages,
+            updatedAt: Date.now(),
+          },
+          ...prev,
+        ];
+      }
+      localStorage.setItem("evoai_sessions", JSON.stringify(nextSessions));
+      return nextSessions;
+    });
+  };
+
+  const handleNewChat = () => {
+    setMessages([]);
+    setCurrentSessionId("");
+    setShowSidebar(false);
+    setShowMenu(false);
+  };
+
+  const handleLoadSession = (session: ChatSession) => {
+    setCurrentSessionId(session.id);
+    setMessages(session.messages);
+    setShowSidebar(false);
+  };
+
+  const handleDeleteSession = (e: React.MouseEvent, id: string) => {
+    e.stopPropagation();
+    const filtered = sessions.filter((s) => s.id !== id);
+    setSessions(filtered);
+    localStorage.setItem("evoai_sessions", JSON.stringify(filtered));
+    if (currentSessionId === id) {
+      setMessages([]);
+      setCurrentSessionId("");
+    }
+  };
+
+  const handleCopy = (text: string, key: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,18 +164,18 @@ export default function EvoAI() {
     localStorage.setItem("evoai_count", newCount.toString());
     setShowPaywall(false);
     setShowMenu(false);
-    alert("Salamat! Nakadawat ka og +5 libre nga chats.");
+    alert("Thank you! You received +5 free chats.");
   };
 
   const handleVerifyGcash = () => {
     if (gcashRef.trim().length < 6) {
-      alert("Palihug isulod ang sakto nga GCash Reference Number.");
+      alert("Please enter a valid GCash Reference Number.");
       return;
     }
     setIsPro(true);
     localStorage.setItem("evoai_pro", "true");
     setShowPaywall(false);
-    alert("Congratulations! Na-unlock na ang imong EvoAI PRO (Unlimited Chats).");
+    alert("Congratulations! EvoAI PRO (Unlimited Chats) is now unlocked.");
   };
 
   const handleVoiceInput = () => {
@@ -90,11 +183,11 @@ export default function EvoAI() {
       (window as any).SpeechRecognition ||
       (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      alert("Dili pa supported ang voice input sa imong browser.");
+      alert("Voice input is not supported in this browser.");
       return;
     }
     const recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
+    recognition.lang = navigator.language || "en-US";
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
       setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
@@ -111,6 +204,9 @@ export default function EvoAI() {
       return;
     }
 
+    const activeSessionId = currentSessionId || Date.now().toString();
+    if (!currentSessionId) setCurrentSessionId(activeSessionId);
+
     const userMessage: Message = {
       role: "user",
       content: input.trim(),
@@ -124,6 +220,7 @@ export default function EvoAI() {
 
     const formData = new FormData();
     formData.append("message", userMessage.content);
+    formData.append("mode", aiMode);
     formData.append(
       "history",
       JSON.stringify(
@@ -143,7 +240,7 @@ export default function EvoAI() {
         body: formData,
       });
 
-      if (!res.body) throw new Error("Walay response stream.");
+      if (!res.body) throw new Error("No response stream.");
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -161,17 +258,23 @@ export default function EvoAI() {
         });
       }
 
+      const finalMessages: Message[] = [
+        ...updatedMessages,
+        { role: "assistant", content: aiText },
+      ];
+      saveSessionToStorage(activeSessionId, finalMessages);
+
       if (!isPro) {
         const nextCount = chatCount + 1;
         setChatCount(nextCount);
         localStorage.setItem("evoai_count", nextCount.toString());
       }
-    } catch (error) {
+    } catch {
       setMessages((prev) => {
         const copy = [...prev];
         copy[copy.length - 1] = {
           role: "assistant",
-          content: "Pasensya, naay problema sa koneksyon. Palihug sulayi pag-usab.",
+          content: "Sorry, there was a connection issue. Please try again.",
         };
         return copy;
       });
@@ -183,7 +286,6 @@ export default function EvoAI() {
   if (!isLoggedIn) {
     return (
       <div className="min-h-screen bg-[#131316] text-white flex items-center justify-center p-4 relative overflow-hidden">
-        {/* Ambient Background Glow */}
         <div className="absolute w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="bg-[#1c1d21]/90 backdrop-blur-xl border border-zinc-800 p-8 rounded-3xl max-w-md w-full shadow-2xl relative z-10">
           <div className="flex justify-center mb-4">
@@ -192,15 +294,15 @@ export default function EvoAI() {
             </span>
           </div>
           <h1 className="text-2xl font-bold text-center mb-2">
-            Welcome sa EvoAI
+            Welcome to EvoAI
           </h1>
           <p className="text-zinc-400 text-sm text-center mb-6">
-            Isulod ang imong pangalan aron makasugod sa pag-chat sa AI.
+            Enter your name to start chatting with EvoAI in any language.
           </p>
           <form onSubmit={handleLogin} className="space-y-4">
             <input
               type="text"
-              placeholder="Imong pangalan..."
+              placeholder="Your name..."
               value={nameInput}
               onChange={(e) => setNameInput(e.target.value)}
               className="w-full px-4 py-3.5 rounded-2xl bg-[#26272c] border border-zinc-700/70 focus:outline-none focus:border-purple-500 text-sm"
@@ -210,7 +312,7 @@ export default function EvoAI() {
               type="submit"
               className="w-full bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 hover:opacity-90 font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-purple-500/25"
             >
-              Sugdi Na
+              Get Started
             </button>
           </form>
         </div>
@@ -228,13 +330,80 @@ export default function EvoAI() {
         </span>
       </div>
 
+      {/* Slide-out Chat History Sidebar */}
+      {showSidebar && (
+        <div
+          className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex"
+          onClick={() => setShowSidebar(false)}
+        >
+          <div
+            className="w-72 bg-[#18191e] border-r border-zinc-800 h-full flex flex-col p-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <span className="font-bold text-base bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                EvoAI History
+              </span>
+              <button
+                onClick={() => setShowSidebar(false)}
+                className="text-zinc-400 hover:text-white p-1"
+              >
+                ✕
+              </button>
+            </div>
+
+            <button
+              onClick={handleNewChat}
+              className="w-full mb-4 py-2.5 px-3 rounded-xl bg-[#26272d] hover:bg-zinc-700 text-sm font-medium flex items-center justify-center gap-2 border border-zinc-700/60 transition"
+            >
+              <span>+</span> New Chat
+            </button>
+
+            <div className="flex-1 overflow-y-auto space-y-1.5">
+              {sessions.length === 0 ? (
+                <p className="text-xs text-zinc-500 text-center mt-8">
+                  No saved chats yet.
+                </p>
+              ) : (
+                sessions.map((s) => (
+                  <div
+                    key={s.id}
+                    onClick={() => handleLoadSession(s)}
+                    className={`group flex items-center justify-between px-3 py-2.5 rounded-xl text-xs cursor-pointer transition ${
+                      currentSessionId === s.id
+                        ? "bg-purple-600/20 text-purple-200 border border-purple-500/30"
+                        : "text-zinc-300 hover:bg-zinc-800/70"
+                    }`}
+                  >
+                    <span className="truncate pr-2">{s.title}</span>
+                    <button
+                      onClick={(e) => handleDeleteSession(e, s.id)}
+                      className="text-zinc-500 hover:text-red-400 px-1"
+                      title="Delete chat"
+                    >
+                      🗑
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="border-t border-zinc-800 pt-3 mt-2 flex items-center justify-between text-xs text-zinc-400">
+              <span>User: {userName}</span>
+              <span className="text-purple-400 font-semibold">
+                {isPro ? "PRO" : `${chatCount}/${FREE_LIMIT}`}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Top Navigation Header */}
-      <header className="sticky top-0 z-20 px-4 py-3.5 flex items-center justify-between bg-[#131316]/80 backdrop-blur-md">
-        {/* Left: New Chat / Menu Icon */}
+      <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-[#131316]/85 backdrop-blur-md">
         <button
-          onClick={() => setMessages([])}
+          onClick={() => setShowSidebar(true)}
           className="p-2 text-zinc-300 hover:text-white rounded-xl hover:bg-zinc-800/60 transition"
-          title="New Chat"
+          title="Chat History"
         >
           <svg
             className="w-6 h-6"
@@ -314,10 +483,7 @@ export default function EvoAI() {
                 </>
               )}
               <button
-                onClick={() => {
-                  setMessages([]);
-                  setShowMenu(false);
-                }}
+                onClick={handleNewChat}
                 className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 rounded-xl"
               >
                 ✨ New Conversation
@@ -327,6 +493,29 @@ export default function EvoAI() {
         </div>
       </header>
 
+      {/* AI Personality Mode Pills */}
+      <div className="flex justify-center gap-2 px-4 pb-2 relative z-10">
+        {(
+          [
+            { id: "smart", label: "✨ Smart" },
+            { id: "friendly", label: "😎 Friendly" },
+            { id: "tutor", label: "📚 Tutor" },
+          ] as const
+        ).map((m) => (
+          <button
+            key={m.id}
+            onClick={() => setAiMode(m.id)}
+            className={`px-3 py-1 rounded-full text-xs font-medium transition ${
+              aiMode === m.id
+                ? "bg-purple-600/30 text-purple-200 border border-purple-500/50"
+                : "bg-[#1e1f24] text-zinc-400 border border-zinc-800 hover:text-zinc-200"
+            }`}
+          >
+            {m.label}
+          </button>
+        ))}
+      </div>
+
       {/* Main Chat / Empty Hero Screen */}
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 overflow-y-auto relative z-10 flex flex-col">
         {messages.length === 0 ? (
@@ -335,7 +524,6 @@ export default function EvoAI() {
               What&apos;s on your mind?
             </h1>
 
-            {/* Glowing Hexagon Core Logo */}
             <div className="relative flex items-center justify-center">
               <div className="absolute w-24 h-24 bg-gradient-to-tr from-cyan-500/30 via-purple-500/30 to-pink-500/30 rounded-full blur-xl animate-pulse" />
               <svg
@@ -377,12 +565,12 @@ export default function EvoAI() {
             {messages.map((msg, idx) => (
               <div
                 key={idx}
-                className={`flex ${
-                  msg.role === "user" ? "justify-end" : "justify-start"
+                className={`flex flex-col ${
+                  msg.role === "user" ? "items-end" : "items-start"
                 }`}
               >
                 <div
-                  className={`max-w-[85%] rounded-3xl px-4 py-3 ${
+                  className={`max-w-[90%] rounded-3xl px-4 py-3 ${
                     msg.role === "user"
                       ? "bg-[#26272d] text-white border border-zinc-700/50"
                       : "bg-transparent text-zinc-100"
@@ -398,7 +586,54 @@ export default function EvoAI() {
                   {msg.role === "assistant" ? (
                     <div className="prose prose-invert prose-sm max-w-none leading-relaxed">
                       {msg.content ? (
-                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        <ReactMarkdown
+                          components={{
+                            code({ className, children, ...props }) {
+                              const codeText = String(children).replace(
+                                /\n$/,
+                                ""
+                              );
+                              const isBlock =
+                                Boolean(className) || codeText.includes("\n");
+                              if (!isBlock) {
+                                return (
+                                  <code
+                                    className="bg-zinc-800 text-cyan-300 px-1.5 py-0.5 rounded text-xs"
+                                    {...props}
+                                  >
+                                    {children}
+                                  </code>
+                                );
+                              }
+                              const codeKey = `code-${idx}-${codeText.slice(0, 12)}`;
+                              return (
+                                <div className="my-3 rounded-xl overflow-hidden border border-zinc-800 bg-[#18191e]">
+                                  <div className="flex items-center justify-between px-3 py-1.5 bg-[#22232a] text-[11px] text-zinc-400">
+                                    <span>Code</span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        handleCopy(codeText, codeKey)
+                                      }
+                                      className="text-cyan-400 hover:text-cyan-300 font-medium"
+                                    >
+                                      {copiedKey === codeKey
+                                        ? "✓ Copied"
+                                        : "Copy Code"}
+                                    </button>
+                                  </div>
+                                  <pre className="p-3 overflow-x-auto text-xs text-zinc-100">
+                                    <code className={className} {...props}>
+                                      {children}
+                                    </code>
+                                  </pre>
+                                </div>
+                              );
+                            },
+                          }}
+                        >
+                          {msg.content}
+                        </ReactMarkdown>
                       ) : (
                         <span className="text-purple-400 animate-pulse text-sm">
                           EvoAI is thinking...
@@ -409,6 +644,16 @@ export default function EvoAI() {
                     <p className="whitespace-pre-wrap text-sm">{msg.content}</p>
                   )}
                 </div>
+
+                {/* Copy Reply Button under AI Message */}
+                {msg.role === "assistant" && msg.content && !isStreaming && (
+                  <button
+                    onClick={() => handleCopy(msg.content, `msg-${idx}`)}
+                    className="ml-4 mt-1 text-[11px] text-zinc-500 hover:text-zinc-300 flex items-center gap-1 transition"
+                  >
+                    {copiedKey === `msg-${idx}` ? "✓ Copied" : "📋 Copy Reply"}
+                  </button>
+                )}
               </div>
             ))}
             <div ref={messagesEndRef} />
@@ -422,7 +667,7 @@ export default function EvoAI() {
           <div className="bg-[#1c1d22] border border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex justify-between items-center">
               <h3 className="text-lg font-bold text-white">
-                I-unlock ang EvoAI PRO
+                Unlock EvoAI PRO
               </h3>
               <button
                 onClick={() => setShowPaywall(false)}
@@ -432,9 +677,9 @@ export default function EvoAI() {
               </button>
             </div>
             <p className="text-sm text-zinc-400">
-              Nahurot na ang imong {FREE_LIMIT} ka free chats. Pagbayad og{" "}
-              <strong className="text-white">₱50 via GCash</strong> para sa
-              Unlimited Chats, o pag-tan-aw og ad.
+              You have used all {FREE_LIMIT} free chats. Pay{" "}
+              <strong className="text-white">₱50 via GCash</strong> for
+              Unlimited Chats, or watch an ad for bonus credits.
             </p>
 
             <div className="bg-white p-3 rounded-2xl flex flex-col items-center">
@@ -451,7 +696,7 @@ export default function EvoAI() {
             <div className="space-y-2">
               <input
                 type="text"
-                placeholder="Isulod ang GCash Reference No."
+                placeholder="Enter GCash Reference No."
                 value={gcashRef}
                 onChange={(e) => setGcashRef(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#26272d] border border-zinc-700 text-sm focus:outline-none focus:border-purple-500"
@@ -469,7 +714,7 @@ export default function EvoAI() {
                 onClick={handleWatchAd}
                 className="text-emerald-400 hover:underline text-xs font-medium"
               >
-                O pag-tan-aw og Ad para sa +5 Free Chats
+                Or Watch an Ad for +5 Free Chats
               </button>
             </div>
           </div>
@@ -510,19 +755,16 @@ export default function EvoAI() {
               className="hidden"
             />
 
-            {/* Top Input Line */}
             <input
               type="text"
-              placeholder="Ask anything"
+              placeholder="Ask anything in any language..."
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={isStreaming}
               className="w-full bg-transparent text-zinc-100 placeholder-zinc-400 text-base focus:outline-none mb-3"
             />
 
-            {/* Bottom Action Icons Row */}
             <div className="flex items-center justify-between">
-              {/* Left "+" Upload Button */}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
@@ -544,7 +786,6 @@ export default function EvoAI() {
                 </svg>
               </button>
 
-              {/* Right Mic, Camera Lens, & Up-Arrow Send Button */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -626,4 +867,6 @@ export default function EvoAI() {
     </div>
   );
 }
+
+
 
