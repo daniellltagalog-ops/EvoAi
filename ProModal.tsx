@@ -53,7 +53,7 @@ export default function ProModal({
 
         <p className="text-xs text-zinc-400 mb-4 leading-relaxed">
           Pay <span className="text-white font-semibold">₱50</span> via GCash for{" "}
-          <span className="text-purple-400 font-semibold">Unlimited Chats</span>, or watch an ad for bonus credits.
+          <span className="text-purple-400 font-semibold">Unlimited Chats</span>,
         </p>
 
         {/* GCash QR Code Box */}
