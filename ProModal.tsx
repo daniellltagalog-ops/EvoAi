@@ -97,15 +97,16 @@ export default function ProModal({
           Verify & Unlock PRO
         </button>
 
-        <button
-          onClick={() => {
-            onClose();
-            onOpenAd();
-          }}
-          className="w-full py-2.5 rounded-xl font-medium text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 hover:bg-emerald-500/20 transition"
-        >
-          🎬 Watch Ad Instead (+5 Free Chats)
-        </button>
+        <div className="space-y-3">
+  <button onClick={() => { onClose(); onOpenAd(); }} className="w-full bg-zinc-800 p-3 rounded-xl text-sm text-white">
+    🎬 Watch Ad (+5 Free Chats)
+  </button>
+
+  <div className="bg-white p-3 rounded-xl text-center">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=GCash-Andrei-50" className="mx-auto w-40 h-40" />
+    <p className="text-black text-xs mt-2 font-bold">Scan to Pay ₱50.00</p>
+  </div>
+</div>
       </div>
     </div>
   );
