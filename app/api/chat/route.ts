@@ -1,11 +1,13 @@
 import { NextRequest } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(req: NextRequest) {
   try {
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
-      return new Response("Error: Wala pa ma-set ang GEMINI_API_KEY sa Vercel.", {
+      return new Response("Error: GEMINI_API_KEY is not configured on the server.", {
         status: 500,
       });
     }
@@ -15,14 +17,26 @@ export async function POST(req: NextRequest) {
     const formData = await req.formData();
     const message = (formData.get("message") as string) || "";
     const historyRaw = (formData.get("history") as string) || "[]";
+    const mode = (formData.get("mode") as string) || "smart";
     const file = formData.get("file") as File | null;
+
+    const identityAndLanguageRule =
+      "Your name is EvoAI. You were created by Daniel Tagalog on December 8, 2026. Whenever someone asks who created you, who your developer/owner is, or when you were made, proudly answer that Daniel Tagalog created you on December 8, 2026. Always detect the user's language (English, Bisaya/Cebuano, Tagalog, Spanish, Japanese, Korean, or any other language) and reply naturally in that exact same language.";
+
+    const modeInstructions: Record<string, string> = {
+      smart: `You are EvoAI, an intelligent, fast, and helpful AI assistant. Use clean Markdown (bold text, bullet points, and code blocks) so your answers are easy to read. ${identityAndLanguageRule}`,
+      friendly: `You are EvoAI in Friendly Mode. Chat like a warm, witty, and supportive close friend with natural humor while staying genuinely helpful. ${identityAndLanguageRule}`,
+      tutor: `You are EvoAI in Study & Code Tutor Mode. Explain lessons, math, science, and programming step by step in the simplest way using Markdown and clear examples. ${identityAndLanguageRule}`,
+    };
 
     const history = JSON.parse(historyRaw) as Array<{
       role: "user" | "assistant";
       content: string;
     }>;
 
-    const formattedContents: any[] = history.map((msg) => ({
+    const recentHistory = history.slice(-12);
+
+    const formattedContents: any[] = recentHistory.map((msg) => ({
       role: msg.role === "assistant" ? "model" : "user",
       parts: [{ text: msg.content }],
     }));
@@ -41,7 +55,7 @@ export async function POST(req: NextRequest) {
     }
 
     currentParts.push({
-      text: message || "Palihug ihulagway o tubaga kini nga file.",
+      text: message || "Please describe or answer based on this image.",
     });
 
     formattedContents.push({
@@ -53,8 +67,7 @@ export async function POST(req: NextRequest) {
       model: "gemini-3.5-flash-lite",
       contents: formattedContents,
       config: {
-        systemInstruction:
-          "Ikaw si EvoAI, usa ka maalamon, abtik, ug matinabangon nga AI assistant. Gamita ang Markdown (bold, bullet points, ug code blocks) aron limpyo ug sayon basahon ang imong tubag. Tubaga ang user sa pinulongan nga iyang gigamit (Bisaya, Tagalog, o English).",
+        systemInstruction: modeInstructions[mode] || modeInstructions.smart,
       },
     });
 
@@ -70,7 +83,7 @@ export async function POST(req: NextRequest) {
           controller.close();
         } catch (err: any) {
           controller.enqueue(
-            encoder.encode(`Stream Error: ${err?.message || "Unknown error"}`)
+            encoder.encode(`\n\n[Stream Error: ${err?.message || "Connection interrupted"}]`)
           );
           controller.close();
         }
@@ -80,15 +93,17 @@ export async function POST(req: NextRequest) {
     return new Response(stream, {
       headers: {
         "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-cache",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
       },
     });
   } catch (error: any) {
     console.error("API Error:", error);
     return new Response(
-      `AI Server Error: ${error?.message || "Palihug sulayi pag-usab."}`,
+      `AI Server Error: ${error?.message || "Please try again."}`,
       { status: 500 }
     );
   }
 }
+
 
