@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import ReactMarkdown from "react-markdown";import AdModal from "./AdModal";
+import ReactMarkdown from "react-markdown";
 
 
 interface Message {
@@ -38,7 +38,7 @@ export default function EvoAI() {
   const [showPaywall, setShowPaywall] = useState<boolean>(false);
   const [showMenu, setShowMenu] = useState<boolean>(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(false);
-  const [gcashRef, setGcashRef] = useState<string>("");const [showAdModal, setShowAdModal] = useState(false);
+  const [gcashRef, setGcashRef] = useState<string>("");
     
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -159,15 +159,6 @@ export default function EvoAI() {
     }
   };
 
-  const handleWatchAd = () => {
-    window.open("https://google.com", "_blank");
-    const newCount = Math.max(0, chatCount - 5);
-    setChatCount(newCount);
-    localStorage.setItem("evoai_count", newCount.toString());
-    setShowPaywall(false);
-    setShowMenu(false);
-    alert("Thank you! You received +5 free chats.");
-  };
 
   const handleVerifyGcash = () => {
     if (gcashRef.trim().length < 6) {
@@ -476,12 +467,7 @@ export default function EvoAI() {
                   >
                     ⚡ Upgrade to PRO (₱50)
                   </button>
-                  <button
-                    onClick={handleWatchAd}
-                    className="w-full text-left px-3 py-2 text-xs text-emerald-400 hover:bg-zinc-800 rounded-xl"
-                  >
-                    🎬 Watch Ad (+5 Free Chats)
-                  </button>
+              
                 </>
               )}
               <button
