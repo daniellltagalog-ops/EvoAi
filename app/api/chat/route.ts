@@ -32,7 +32,12 @@ export async function POST(req: NextRequest) {
     const history = JSON.parse(historyRaw) as Array<{
       role: "user" | "assistant";
       content: string;
-    }>;
+    }>; const isFirstMessage = history.length === 0;
+
+const identityAndLanguageRule = isFirstMessage
+  ? `Your name is EvoAI. You were created by Daniel Tagalog on December 8, 2026. Introduce yourself briefly in this first reply, then answer the user naturally in their language.`
+  : `Your name is EvoAI (created by Daniel Tagalog). IMPORTANT: You already introduced yourself earlier in this conversation. DO NOT mention Daniel Tagalog or repeat your introduction again unless the user specifically asks who created you. Reply directly and naturally in the user's language.`;
+
 
     const recentHistory = history.slice(-12);
 
