@@ -1,22 +1,21 @@
 import { NextRequest } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-});
-
 export async function POST(req: NextRequest) {
   try {
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      return new Response("Error: Wala pa ma-set ang GEMINI_API_KEY sa Vercel.", {
+        status: 500,
+      });
+    }
+
+    const ai = new GoogleGenAI({ apiKey });
+
     const formData = await req.formData();
     const message = (formData.get("message") as string) || "";
     const historyRaw = (formData.get("history") as string) || "[]";
     const file = formData.get("file") as File | null;
-
-    if (!process.env.GEMINI_API_KEY) {
-      return new Response("Error: Wala pa naka-set ang GEMINI_API_KEY.", {
-        status: 500,
-      });
-    }
 
     const history = JSON.parse(historyRaw) as Array<{
       role: "user" | "assistant";
@@ -51,7 +50,7 @@ export async function POST(req: NextRequest) {
     });
 
     const responseStream = await ai.models.generateContentStream({
-      model: "gemini-3.8-flash",
+      model: "gemini-3.5-flash-lite",
       contents: formattedContents,
       config: {
         systemInstruction:
@@ -69,8 +68,11 @@ export async function POST(req: NextRequest) {
             }
           }
           controller.close();
-        } catch (err) {
-          controller.error(err);
+        } catch (err: any) {
+          controller.enqueue(
+            encoder.encode(`Stream Error: ${err?.message || "Unknown error"}`)
+          );
+          controller.close();
         }
       },
     });
@@ -81,10 +83,12 @@ export async function POST(req: NextRequest) {
         "Cache-Control": "no-cache",
       },
     });
-  } catch (error) {
-    console.error("Streaming Error:", error);
-    return new Response("Naay error sa AI server. Palihug sulayi pag-usab.", {
-      status: 500,
-    });
+  } catch (error: any) {
+    console.error("API Error:", error);
+    return new Response(
+      `AI Server Error: ${error?.message || "Palihug sulayi pag-usab."}`,
+      { status: 500 }
+    );
   }
 }
+
