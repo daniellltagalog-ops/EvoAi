@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 /* === EVOAI STICKY HEADER & TYPE BAR FIX === */
 html,
 body {
@@ -5,18 +7,10 @@ body {
   overflow: hidden;
   margin: 0;
   padding: 0;
+  background-color: #121212;
+  color: #ffffff;
 }
 
-/* I-lock ang tibuok app wrapper sa screen */
-body > div:first-child,
-#__next {
-  display: flex;
-  flex-direction: column;
-  height: 100dvh;
-  overflow: hidden;
-}
-
-/* Top Header (Logo, Smart, Friendly, Tutor) - pilit sa taas */
 header {
   position: fixed !important;
   top: 0 !important;
@@ -26,7 +20,6 @@ header {
   background-color: #121212 !important;
 }
 
-/* Bottom Type Bar ("Ask anything...") - pilit sa ubos */
 footer {
   position: fixed !important;
   bottom: 0 !important;
@@ -36,11 +29,9 @@ footer {
   background-color: #121212 !important;
 }
 
-/* Chat Area sa tunga - mao ra ni ang mo-scroll */
 main {
   height: 100dvh !important;
   overflow-y: auto !important;
   padding-top: 120px !important;
   padding-bottom: 110px !important;
 }
-
