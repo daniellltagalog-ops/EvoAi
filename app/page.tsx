@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown from "react-markdown";import AdModal from "./AdModal";
+
 
 interface Message {
   role: "user" | "assistant";
@@ -37,7 +38,8 @@ export default function EvoAI() {
   const [showPaywall, setShowPaywall] = useState<boolean>(false);
   const [showMenu, setShowMenu] = useState<boolean>(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(false);
-  const [gcashRef, setGcashRef] = useState<string>("");
+  const [gcashRef, setGcashRef] = useState<string>("");const [showAdModal, setShowAdModal] = useState(false);
+    
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
