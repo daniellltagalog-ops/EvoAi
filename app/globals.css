@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
-/* === EVOAI STICKY HEADER & TYPE BAR FIX === */
+/* === EVOAI SMOOTH SCROLL + STICKY HEADER & TYPE BAR === */
 html,
 body {
-  height: 100dvh;
-  overflow: hidden;
   margin: 0;
   padding: 0;
   background-color: #121212;
   color: #ffffff;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
 }
 
+/* Top Header - pilit sa taas pero maka-scroll gihapon ang page */
 header {
   position: fixed !important;
   top: 0 !important;
@@ -20,6 +22,7 @@ header {
   background-color: #121212 !important;
 }
 
+/* Bottom Type Bar - pilit sa ubos pero maka-scroll gihapon ang page */
 footer {
   position: fixed !important;
   bottom: 0 !important;
@@ -29,9 +32,11 @@ footer {
   background-color: #121212 !important;
 }
 
+/* Chat Container - abli ang scroll pataas ug paubos */
 main {
-  height: 100dvh !important;
-  overflow-y: auto !important;
+  min-height: 100dvh !important;
+  height: auto !important;
+  overflow-y: visible !important;
   padding-top: 120px !important;
-  padding-bottom: 110px !important;
+  padding-bottom: 130px !important;
 }
