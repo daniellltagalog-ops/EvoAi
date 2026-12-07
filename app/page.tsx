@@ -43,9 +43,7 @@ export default function EvoAI() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const FREE_LIMIT = 10;
-
+  
   useEffect(() => {
     const savedName = localStorage.getItem("evoai_user");
     const savedCount = localStorage.getItem("evoai_count");
@@ -456,17 +454,6 @@ export default function EvoAI() {
                     : `Free Chats: ${chatCount}/${FREE_LIMIT}`}
                 </p>
               </div>
-              {!isPro && (
-                <>
-                  <button
-                    onClick={() => {
-                      setShowMenu(false);
-                      setShowPaywall(true);
-                    }}
-                    className="w-full text-left px-3 py-2 text-xs font-semibold rounded-xl bg-gradient-to-r from-cyan-500/20 to-purple-500/20 text-purple-300 hover:opacity-90"
-                  >
-                    ⚡ Upgrade to PRO (₱50)
-                  </button>
               
                 </>
               )}
@@ -648,66 +635,7 @@ export default function EvoAI() {
           </div>
         )}
       </main>
-
-      {/* Paywall Modal */}
-      {showPaywall && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-[#1c1d22] border border-zinc-800 rounded-3xl max-w-md w-full p-6 space-y-4">
-            <div className="flex justify-between items-center">
-              <h3 className="text-lg font-bold text-white">
-                Unlock EvoAI PRO
-              </h3>
-              <button
-                onClick={() => setShowPaywall(false)}
-                className="text-zinc-400 hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-            <p className="text-sm text-zinc-400">
-              You have used all {FREE_LIMIT} free chats. Pay{" "}
-              <strong className="text-white">₱50 via GCash</strong> for
-              Unlimited Chats, or watch an ad for bonus credits.
-            </p>
-
-            <div className="bg-white p-3 rounded-2xl flex flex-col items-center">
-              <img
-                src="/gcash-qr.png"
-                alt="GCash QR Code"
-                className="w-44 h-44 object-contain"
-              />
-              <span className="text-zinc-900 font-bold text-xs mt-1">
-                Scan to Pay ₱50.00
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              <input
-                type="text"
-                placeholder="Enter GCash Reference No."
-                value={gcashRef}
-                onChange={(e) => setGcashRef(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#26272d] border border-zinc-700 text-sm focus:outline-none focus:border-purple-500"
-              />
-              <button
-                onClick={handleVerifyGcash}
-                className="w-full bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 font-semibold py-2.5 rounded-xl text-sm transition"
-              >
-                Verify & Unlock PRO
-              </button>
-            </div>
-
-            <div className="border-t border-zinc-800 pt-3 text-center">
-              <button
-                onClick={handleWatchAd}
-                className="text-emerald-400 hover:underline text-xs font-medium"
-              >
-                Or Watch an Ad for +5 Free Chats
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+  
 
       {/* Sleek Bottom Rounded Input Box */}
       <footer className="p-3 sm:p-4 relative z-20">
