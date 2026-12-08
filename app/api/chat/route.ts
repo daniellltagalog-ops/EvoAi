@@ -9,8 +9,6 @@ const MODELS = [
   "gemini-3.5-flash",
 ];
 
-];
-
 export async function POST(req: NextRequest) {
   try {
     const apiKeys = [
