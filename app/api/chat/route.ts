@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
       tutor: `You are EvoAI in Study & Code Tutor Mode. Explain lessons, math, science, and programming step by step. ${identityAndLanguageRule}`,
     };
 
-    const recentHistory = history.slice(-12);
+    const recentHistory = history.slice(-6);
 
     const formattedContents: any[] = recentHistory.map((msg) => ({
       role: msg.role === "assistant" ? "model" : "user",
