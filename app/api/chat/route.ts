@@ -1,18 +1,27 @@
+
 import { NextRequest } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
 export const dynamic = "force-dynamic";
 
+const MODELS = [
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+];
+
 export async function POST(req: NextRequest) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY?.trim();
-    if (!apiKey) {
+    const apiKeys = [
+      process.env.GEMINI_API_KEY?.trim(),
+      process.env.GEMINI_API_KEY_2?.trim(),
+      process.env.GEMINI_API_KEY_3?.trim(),
+    ].filter((k): k is string => Boolean(k));
+
+    if (apiKeys.length === 0) {
       return new Response("Error: GEMINI_API_KEY is not configured on the server.", {
         status: 500,
       });
     }
-
-    const ai = new GoogleGenAI({ apiKey });
 
     const formData = await req.formData();
     const message = (formData.get("message") as string) || "";
@@ -65,13 +74,35 @@ export async function POST(req: NextRequest) {
       parts: currentParts,
     });
 
-    const responseStream = await ai.models.generateContentStream({
-      model: "gemini-3.5-flash-lite",
-      contents: formattedContents,
-      config: {
-        systemInstruction: modeInstructions[mode] || modeInstructions.smart,
-      },
-    });
+    const systemInstruction = modeInstructions[mode] || modeInstructions.smart;
+
+    let responseStream: any = null;
+    let lastError: any = null;
+
+    // Try every API key and fallback model until one succeeds
+    for (const key of apiKeys) {
+      const ai = new GoogleGenAI({ apiKey: key });
+      for (const modelName of MODELS) {
+        try {
+          responseStream = await ai.models.generateContentStream({
+            model: modelName,
+            contents: formattedContents,
+            config: {
+              systemInstruction,
+            },
+          });
+          if (responseStream) break;
+        } catch (err: any) {
+          lastError = err;
+          continue;
+        }
+      }
+      if (responseStream) break;
+    }
+
+    if (!responseStream) {
+      throw lastError || new Error("All API keys and models are currently busy.");
+    }
 
     const encoder = new TextEncoder();
     const stream = new ReadableStream({
