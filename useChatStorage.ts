@@ -13,7 +13,8 @@ export function useChatStorage<T>(
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setValue(parsed);
+          setValue(parsed as T);
+        
         }
       }
     } catch (err) {
