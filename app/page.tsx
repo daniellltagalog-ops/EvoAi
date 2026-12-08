@@ -7,6 +7,7 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   imagePreview?: string;
+  videoUrl?: string;
 }
 
 interface ChatSession {
@@ -17,10 +18,10 @@ interface ChatSession {
 }
 
 const QUICK_PROMPTS = [
+  { label: "🎬 Generate a video", prompt: "A cinematic drone shot of Cebu beach at sunset, 4k" },
   { label: "✍️ Write an essay", prompt: "Help me write a short essay about " },
   { label: "💻 Fix my code", prompt: "Please check and fix this code:\n" },
   { label: "🇵🇭 Translate to Bisaya", prompt: "Translate this to natural Bisaya: " },
-  { label: "🧠 Summarize text", prompt: "Summarize this into key bullet points:\n" },
 ];
 
 export default function EvoAI() {
@@ -31,7 +32,7 @@ export default function EvoAI() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [aiMode, setAiMode] = useState<"smart" | "friendly" | "tutor">("smart");
+  const [aiMode, setAiMode] = useState<"smart" | "friendly" | "tutor" | "video">("smart");
 
   const [input, setInput] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -84,6 +85,7 @@ export default function EvoAI() {
       const cleanMessages = updatedMessages.map((m) => ({
         role: m.role,
         content: m.content,
+        videoUrl: m.videoUrl,
       }));
       let nextSessions: ChatSession[];
       if (existingIndex >= 0) {
@@ -232,6 +234,46 @@ export default function EvoAI() {
     setInput("");
     setIsStreaming(true);
 
+    setSelectedFile(null);
+    setPreviewUrl(null);
+
+    if (aiMode === "video") {
+      try {
+        const res = await fetch("/api/video", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: userMessage.content }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.videoUrl) {
+          throw new Error(data.error || "Failed to generate video.");
+        }
+
+        const assistantMsg: Message = {
+          role: "assistant",
+          content: `Generated video for: "${userMessage.content}"`,
+          videoUrl: data.videoUrl,
+        };
+
+        const finalMessages = [...updatedMessages, assistantMsg];
+        setMessages(finalMessages);
+        saveSessionToStorage(activeSessionId, finalMessages);
+      } catch (err: any) {
+        setMessages((prev) => {
+          const copy = [...prev];
+          copy[copy.length - 1] = {
+            role: "assistant",
+            content: `Video Error: ${err?.message || "Something went wrong."}`,
+          };
+          return copy;
+        });
+      } finally {
+        setIsStreaming(false);
+      }
+      return;
+    }
+
     const formData = new FormData();
     formData.append("message", userMessage.content);
     formData.append("mode", aiMode);
@@ -244,9 +286,6 @@ export default function EvoAI() {
     if (selectedFile) {
       formData.append("file", selectedFile);
     }
-
-    setSelectedFile(null);
-    setPreviewUrl(null);
 
     try {
       const res = await fetch("/api/chat", {
@@ -343,7 +382,7 @@ export default function EvoAI() {
               EvoAI
             </span>
             <p className="text-xs text-zinc-400">
-              Fast, intelligent, multilingual AI assistant built for everyday answers, coding, and creativity.
+              Fast, intelligent, multilingual AI assistant built for everyday answers, coding, and video creation.
             </p>
             <div className="bg-[#25262c] rounded-2xl p-3 text-xs text-zinc-300">
               Created by <span className="font-semibold text-purple-300">Daniel Tagalog</span>
@@ -358,7 +397,6 @@ export default function EvoAI() {
         </div>
       )}
 
-      {/* Slide-out Chat History Sidebar */}
       {showSidebar && (
         <div
           className="fixed inset-0 bg-black/70 backdrop-blur-xs z-40 flex"
@@ -431,7 +469,6 @@ export default function EvoAI() {
         </div>
       )}
 
-      {/* Top Navigation Header */}
       <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-[#131316]/85 backdrop-blur-md">
         <button
           onClick={() => setShowSidebar(true)}
@@ -453,14 +490,12 @@ export default function EvoAI() {
           </svg>
         </button>
 
-        {/* Center: Glowing Neon "E" Logo */}
         <div className="flex items-center gap-1.5">
           <span className="text-3xl font-black tracking-tight bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(168,85,247,0.75)]">
             E
           </span>
         </div>
 
-        {/* Right: Dropdown Menu */}
         <div className="relative">
           <button
             onClick={() => setShowMenu(!showMenu)}
@@ -527,13 +562,13 @@ export default function EvoAI() {
         </div>
       </header>
 
-      {/* AI Personality Mode Pills */}
-      <div className="flex justify-center gap-2 px-4 pb-2 relative z-10">
+      <div className="flex justify-center flex-wrap gap-2 px-4 pb-2 relative z-10">
         {(
           [
             { id: "smart", label: "✨ Smart" },
             { id: "friendly", label: "😎 Friendly" },
             { id: "tutor", label: "📚 Tutor" },
+            { id: "video", label: "🎬 Video" },
           ] as const
         ).map((m) => (
           <button
@@ -550,12 +585,11 @@ export default function EvoAI() {
         ))}
       </div>
 
-      {/* Main Chat / Empty Hero Screen */}
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 overflow-y-auto relative z-10 flex flex-col">
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center pb-8">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-6">
-              What&apos;s on your mind?
+              {aiMode === "video" ? "Describe the video to create" : "What's on your mind?"}
             </h1>
 
             <div className="relative flex items-center justify-center mb-8">
@@ -566,22 +600,16 @@ export default function EvoAI() {
                 fill="none"
               >
                 <defs>
-                  <linearGradient
-                    id="evoGrad"
-                    x1="0%"
-                    y1="0%"
-                    x2="100%"
-                    y2="100%"
-                  >
+                  <linearGradient id="evoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                     <stop offset="0%" stopColor="#22d3ee" />
                     <stop offset="50%" stopColor="#a855f7" />
                     <stop offset="100%" stopColor="#ec4899" />
                   </linearGradient>
                 </defs>
                 <polygon
-                  points="50,6 88,28 88,72 50,94 12,72 12,28"
+                  points="50,12 84,31 84,69 50,88 16,69 16,31"
                   stroke="url(#evoGrad)"
-                  strokeWidth="8"
+                  strokeWidth="6"
                   strokeLinejoin="round"
                 />
                 <polygon
@@ -594,14 +622,18 @@ export default function EvoAI() {
               </svg>
             </div>
 
-            {/* Quick Prompt Suggestions */}
-            <div className="grid grid-cols-2 gap-2 w-full max-w-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full max-w-lg">
               {QUICK_PROMPTS.map((item, i) => (
                 <button
                   key={i}
                   type="button"
-                  onClick={() => setInput(item.prompt)}
-                  className="text-left px-3.5 py-2.5 rounded-2xl bg-[#1e1f24]/90 hover:bg-[#26272d] border border-zinc-800/90 text-xs text-zinc-300 transition"
+                  onClick={() => {
+                    if (item.label.includes("Video") || item.label.includes("video")) {
+                      setAiMode("video");
+                    }
+                    setInput(item.prompt);
+                  }}
+                  className="text-left px-4 py-3 rounded-2xl bg-[#1c1d21] hover:bg-[#25262c] border border-zinc-800/80 text-xs text-zinc-300 transition"
                 >
                   {item.label}
                 </button>
@@ -618,100 +650,71 @@ export default function EvoAI() {
                 }`}
               >
                 <div
-                  className={`max-w-[90%] rounded-3xl px-4 py-3 ${
+                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     msg.role === "user"
-                      ? "bg-[#26272d] text-white border border-zinc-700/50"
-                      : "bg-transparent text-zinc-100"
+                      ? "bg-[#26272d] text-zinc-100"
+                      : "bg-transparent text-zinc-200"
                   }`}
                 >
                   {msg.imagePreview && (
                     <img
                       src={msg.imagePreview}
                       alt="Uploaded"
-                      className="max-h-60 rounded-2xl mb-2 object-contain"
+                      className="max-h-60 rounded-xl mb-2"
                     />
                   )}
+
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-invert prose-sm max-w-none leading-relaxed">
-                      {msg.content ? (
+                    <div className="prose prose-invert prose-sm max-w-none">
+                      {msg.content || msg.videoUrl ? (
                         <>
-                          <ReactMarkdown
-                            components={{
-                              code({ className, children, ...props }) {
-                                const codeString = String(children).replace(
-                                  /\n$/,
-                                  ""
-                                );
-                                const isBlock = Boolean(className);
-                                const copyId = `${idx}-${codeString.slice(0, 10)}`;
-
-                                if (!isBlock) {
-                                  return (
-                                    <code
-                                      className="bg-zinc-800 px-1.5 py-0.5 rounded text-pink-300 text-xs"
-                                      {...props}
-                                    >
-                                      {children}
-                                    </code>
-                                  );
-                                }
-
-                                return (
-                                  <div className="relative my-2 rounded-xl overflow-hidden bg-[#1a1b20] border border-zinc-800">
-                                    <div className="flex justify-between items-center px-3 py-1.5 bg-zinc-900 text-xs text-zinc-400">
-                                      <span>
-                                        {className?.replace("language-", "") ||
-                                          "code"}
-                                      </span>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleCopy(codeString, copyId)
-                                        }
-                                        className="hover:text-white transition"
-                                      >
-                                        {copiedKey === copyId
-                                          ? "Copied!"
-                                          : "Copy"}
-                                      </button>
-                                    </div>
-                                    <pre className="p-3 overflow-x-auto text-xs">
-                                      <code className={className} {...props}>
-                                        {children}
-                                      </code>
-                                    </pre>
-                                  </div>
-                                );
-                              },
-                            }}
-                          >
-                            {msg.content}
-                          </ReactMarkdown>
-
-                          {!isStreaming && (
-                            <div className="mt-2 flex items-center gap-2">
+                          {msg.content && (
+                            <ReactMarkdown>{msg.content}</ReactMarkdown>
+                          )}
+                          {msg.videoUrl && (
+                            <div className="mt-3 space-y-2">
+                              <video
+                                src={msg.videoUrl}
+                                controls
+                                autoPlay
+                                loop
+                                playsInline
+                                className="w-full max-w-md rounded-2xl border border-zinc-700 shadow-lg"
+                              />
+                              <a
+                                href={msg.videoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block text-xs text-cyan-400 hover:underline"
+                              >
+                                ⬇️ Open / Download Video
+                              </a>
+                            </div>
+                          )}
+                          {!isStreaming && msg.content && (
+                            <div className="mt-2">
                               <button
                                 type="button"
-                                onClick={() =>
-                                  handleCopy(msg.content, `msg-${idx}`)
-                                }
-                                className="text-[11px] text-zinc-500 hover:text-zinc-300 transition"
+                                onClick={() => handleCopy(msg.content, `msg-${idx}`)}
+                                className="text-xs text-zinc-500 hover:text-zinc-300 transition"
                               >
-                                {copiedKey === `msg-${idx}`
-                                  ? "✓ Copied"
-                                  : "📋 Copy reply"}
+                                {copiedKey === `msg-${idx}` ? "✓ Copied" : "📋 Copy reply"}
                               </button>
                             </div>
                           )}
                         </>
                       ) : (
-                        <div className="flex items-center gap-2 text-xs text-zinc-400 py-1">
-                          <span className="flex gap-1">
-                            <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
-                            <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
-                            <span className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce" />
+                        <div className="flex items-center gap-2 text-zinc-400 text-xs">
+                          <span className="inline-flex gap-1">
+                            <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce" />
+                            <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:0.15s]" />
+                            <span className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce [animation-delay:0.3s]" />
                           </span>
-                          <span>EvoAI is thinking...</span>
+                          <span>
+                            {aiMode === "video"
+                              ? "Generating video (takes 30–60s)..."
+                              : "EvoAI is thinking..."}
+                          </span>
                         </div>
                       )}
                     </div>
@@ -726,14 +729,13 @@ export default function EvoAI() {
         )}
       </main>
 
-      {/* Bottom Input Bar */}
       <footer className="sticky bottom-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
         <form
           onSubmit={handleSend}
-          className="max-w-2xl mx-auto bg-[#1e1f24] border border-zinc-800 rounded-[28px] px-4 py-3 flex flex-col gap-3 shadow-xl"
+          className="max-w-2xl mx-auto bg-[#1e1f24] border border-zinc-800 rounded-3xl p-3 shadow-xl"
         >
           {previewUrl && (
-            <div className="relative inline-block w-fit">
+            <div className="relative inline-block mb-2">
               <img
                 src={previewUrl}
                 alt="Preview"
@@ -745,14 +747,13 @@ export default function EvoAI() {
                   setSelectedFile(null);
                   setPreviewUrl(null);
                 }}
-                className="absolute -top-2 -right-2 bg-zinc-900 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center border border-zinc-700"
+                className="absolute -top-2 -right-2 bg-zinc-800 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center"
               >
                 ✕
               </button>
             </div>
           )}
 
-          {/* Top Row: Text Input */}
           <textarea
             rows={1}
             value={input}
@@ -763,11 +764,14 @@ export default function EvoAI() {
                 handleSend();
               }
             }}
-            placeholder="Ask EvoAI..."
-            className="w-full bg-transparent text-base text-white placeholder-zinc-500 focus:outline-none resize-none max-h-32"
+            placeholder={
+              aiMode === "video"
+                ? "Describe the video you want to generate..."
+                : "Ask EvoAI..."
+            }
+            className="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-1 mb-2"
           />
 
-          {/* Bottom Row: (+) on Left, Mic + Camera + White Up-Arrow on Right */}
           <div className="flex items-center justify-between">
             <div>
               <input
@@ -780,8 +784,8 @@ export default function EvoAI() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-10 h-10 rounded-full bg-[#2a2b32] hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition"
-                title="Attach Image"
+                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                title="Upload Image"
               >
                 <svg
                   className="w-5 h-5"
@@ -799,11 +803,11 @@ export default function EvoAI() {
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={handleVoiceInput}
-                className="p-2 text-zinc-300 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
                 title="Voice Input"
               >
                 <svg
@@ -821,7 +825,7 @@ export default function EvoAI() {
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"
+                    d="M19 10v2a7 7 0 01-14 0v-2"
                   />
                 </svg>
               </button>
@@ -837,7 +841,7 @@ export default function EvoAI() {
               <button
                 type="button"
                 onClick={() => cameraInputRef.current?.click()}
-                className="p-2 text-zinc-300 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
                 title="Take Photo"
               >
                 <svg
@@ -863,7 +867,7 @@ export default function EvoAI() {
               <button
                 type="submit"
                 disabled={(!input.trim() && !selectedFile) || isStreaming}
-                className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center disabled:opacity-40 hover:bg-zinc-200 transition shadow-md"
+                className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 text-white flex items-center justify-center disabled:opacity-40 transition shadow-md"
                 title="Send"
               >
                 <svg
@@ -887,6 +891,5 @@ export default function EvoAI() {
     </div>
   );
 }
-
 
 
