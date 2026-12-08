@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -294,7 +295,7 @@ export default function EvoAI() {
 
   if (!isLoggedIn) {
     return (
-      <div className="min-h-screen bg-[#131316] text-white flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="h-dvh overflow-hidden bg-[#131316] text-white flex items-center justify-center p-4 relative">
         <div className="absolute w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
         <div className="bg-[#1c1d21]/90 backdrop-blur-xl border border-zinc-800 p-8 rounded-3xl max-w-md w-full shadow-2xl relative z-10">
           <div className="flex justify-center mb-4">
@@ -330,7 +331,7 @@ export default function EvoAI() {
   }
 
   return (
-    <div className="min-h-screen bg-[#131316] text-zinc-100 flex flex-col">
+    <div className="h-dvh overflow-hidden bg-[#131316] text-zinc-100 flex flex-col">
       {showAbout && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4"
@@ -431,7 +432,7 @@ export default function EvoAI() {
         </div>
       )}
 
-      <header className="sticky top-0 z-20 px-4 py-3 flex items-center justify-between bg-[#131316]/85 backdrop-blur-md">
+      <header className="shrink-0 z-20 px-4 py-3 flex items-center justify-between bg-[#131316]/85 backdrop-blur-md">
         <button
           onClick={() => setShowSidebar(true)}
           className="p-2 text-zinc-300 hover:text-white rounded-xl hover:bg-zinc-800/60 transition"
@@ -524,7 +525,7 @@ export default function EvoAI() {
         </div>
       </header>
 
-      <div className="flex justify-center flex-wrap gap-2 px-4 pb-2 relative z-10">
+      <div className="shrink-0 flex justify-center flex-wrap gap-2 px-4 pb-2 relative z-10">
         {(
           [
             { id: "smart", label: "✨ Smart" },
@@ -546,9 +547,9 @@ export default function EvoAI() {
         ))}
       </div>
 
-      <main className="flex-1 max-w-2xl w-full mx-auto px-4 overflow-y-auto relative z-10 flex flex-col">
+      <main className="flex-1 min-h-0 max-w-2xl w-full mx-auto px-4 overflow-y-auto relative z-10 flex flex-col">
         {messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center pb-8">
+          <div className="flex-1 flex flex-col items-center justify-center text-center pb-4">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-6">
               What&apos;s on your mind?
             </h1>
@@ -659,7 +660,7 @@ export default function EvoAI() {
         )}
       </main>
 
-      <footer className="sticky bottom-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
+      <footer className="shrink-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
         <form onSubmit={handleSend} className="max-w-2xl mx-auto">
           {previewUrl && (
             <div className="relative inline-block mb-2 ml-2">
@@ -762,6 +763,5 @@ export default function EvoAI() {
     </div>
   );
 }
-
 
 
