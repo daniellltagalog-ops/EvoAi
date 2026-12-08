@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
@@ -38,6 +37,7 @@ export default function EvoAI() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const savedName = localStorage.getItem("evoai_user");
@@ -349,7 +349,6 @@ export default function EvoAI() {
 
             <div className="border-t border-zinc-800 pt-3 mt-2 flex items-center justify-between text-xs text-zinc-400">
               <span>User: {userName}</span>
-              <span className="text-cyan-400 font-semibold">Unlimited</span>
             </div>
           </div>
         </div>
@@ -406,12 +405,9 @@ export default function EvoAI() {
           </button>
 
           {showMenu && (
-            <div className="absolute right-0 mt-2 w-56 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-3 space-y-2 z-30">
+            <div className="absolute right-0 mt-2 w-52 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-3 space-y-2 z-30">
               <div className="px-2 py-1 border-b border-zinc-800">
                 <p className="text-xs text-zinc-400">Hi, {userName}</p>
-                <p className="text-sm font-semibold text-white">
-                  EvoAI Unlimited
-                </p>
               </div>
               <button
                 onClick={handleNewChat}
@@ -584,14 +580,14 @@ export default function EvoAI() {
         )}
       </main>
 
-      {/* Bottom Input Bar */}
+      {/* Bottom Input Bar (Same style as your 1st screenshot) */}
       <footer className="sticky bottom-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
         <form
           onSubmit={handleSend}
-          className="max-w-2xl mx-auto bg-[#1e1f24] border border-zinc-800 rounded-3xl p-2 flex flex-col gap-2 shadow-xl"
+          className="max-w-2xl mx-auto bg-[#1e1f24] border border-zinc-800 rounded-[28px] px-4 py-3 flex flex-col gap-3 shadow-xl"
         >
           {previewUrl && (
-            <div className="relative inline-block w-fit ml-2 mt-1">
+            <div className="relative inline-block w-fit">
               <img
                 src={previewUrl}
                 alt="Preview"
@@ -610,50 +606,139 @@ export default function EvoAI() {
             </div>
           )}
 
-          <div className="flex items-center gap-2">
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="p-2.5 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
-              title="Upload Image"
-            >
-              📎
-            </button>
+          {/* Top Row: Text Input */}
+          <textarea
+            rows={1}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder="Ask EvoAI..."
+            className="w-full bg-transparent text-base text-white placeholder-zinc-500 focus:outline-none resize-none max-h-32"
+          />
 
-            <input
-              type="text"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask EvoAI anything..."
-              className="flex-1 bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none px-1"
-            />
+          {/* Bottom Row: (+) on Left, Mic + Camera + White Up-Arrow on Right */}
+          <div className="flex items-center justify-between">
+            <div>
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-10 h-10 rounded-full bg-[#2a2b32] hover:bg-zinc-700 text-zinc-200 flex items-center justify-center transition"
+                title="Attach Image"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={handleVoiceInput}
-              className="p-2.5 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
-              title="Voice Input"
-            >
-              🎤
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleVoiceInput}
+                className="p-2 text-zinc-300 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                title="Voice Input"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8"
+                  />
+                </svg>
+              </button>
 
-            <button
-              type="submit"
-              disabled={(!input.trim() && !selectedFile) || isStreaming}
-              className="p-2.5 rounded-full bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 text-white disabled:opacity-40 transition"
-            >
-              ➤
-            </button>
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                ref={cameraInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="p-2 text-zinc-300 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                title="Take Photo"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
+                  />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="submit"
+                disabled={(!input.trim() && !selectedFile) || isStreaming}
+                className="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center disabled:opacity-40 hover:bg-zinc-200 transition shadow-md"
+                title="Send"
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2.5}
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M12 19V5m0 0l-6 6m6-6l6 6"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </form>
       </footer>
     </div>
   );
 }
+
