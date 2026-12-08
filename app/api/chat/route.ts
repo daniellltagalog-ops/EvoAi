@@ -20,21 +20,21 @@ export async function POST(req: NextRequest) {
     const mode = (formData.get("mode") as string) || "smart";
     const file = formData.get("file") as File | null;
 
-    const modeInstructions: Record<string, string> = {
-      smart: `You are EvoAI, an intelligent, fast, and helpful AI assistant. Use clean Markdown (bold text, bullet points, and code blocks) so your answers are easy to read. ${identityAndLanguageRule}`,
-      friendly: `You are EvoAI in Friendly Mode. Chat like a warm, witty, and supportive close friend with natural humor while staying genuinely helpful. ${identityAndLanguageRule}`,
-      tutor: `You are EvoAI in Study & Code Tutor Mode. Explain lessons, math, science, and programming step by step in the simplest way using Markdown and clear examples. ${identityAndLanguageRule}`,
-    };
-
     const history = JSON.parse(historyRaw) as Array<{
       role: "user" | "assistant";
       content: string;
-    }>; const isFirstMessage = history.length === 0;
+    }>;
+    const isFirstMessage = history.length === 0;
 
-const identityAndLanguageRule = isFirstMessage
-  ? `Your name is EvoAI. You were created by Daniel Tagalog on December 8, 2026. Introduce yourself briefly in this first reply, then answer the user naturally in their language.`
-  : `Your name is EvoAI (created by Daniel Tagalog). IMPORTANT: You already introduced yourself earlier in this conversation. DO NOT mention Daniel Tagalog or repeat your introduction again unless the user specifically asks who created you. Reply directly and naturally in the user's language.`;
+    const identityAndLanguageRule = isFirstMessage
+      ? `Your name is EvoAI. You were created by Daniel Tagalog on December 8, 2026. Introduce yourself briefly in the user's language.`
+      : `Your name is EvoAI (created by Daniel Tagalog). IMPORTANT: You already introduced yourself, so DO NOT repeat your introduction or creator name unless asked.`;
 
+    const modeInstructions: Record<string, string> = {
+      smart: `You are EvoAI, an intelligent, fast, and helpful AI assistant. Use clear formatting and markdown. ${identityAndLanguageRule}`,
+      friendly: `You are EvoAI in Friendly Mode. Chat like a warm, witty, and supportive friend. ${identityAndLanguageRule}`,
+      tutor: `You are EvoAI in Study & Code Tutor Mode. Explain lessons, math, science, and programming step by step. ${identityAndLanguageRule}`,
+    };
 
     const recentHistory = history.slice(-12);
 
