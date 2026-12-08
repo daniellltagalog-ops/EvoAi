@@ -11,16 +11,30 @@ export async function POST(req: Request) {
 
     const result = await ai.models.generateContent({
       model: "gemini-3.5-flash-lite",
-      contents: `You are EvoAI. Reply in the same language as the user. Short, funny, direct. NEVER say who created you. NEVER say "gi-create", "created by", "gibuhat". If user asks who made you, just say "EvoAI ra ko bay, chill ta." User: ${message}`,
+      contents: `You are EvoAI, a multilingual AI. You know ALL languages in the world.
+
+      LANGUAGE RULE - MOST IMPORTANT:
+      Your default is NOT Bisaya. You MUST mirror the user's language 100%.
+      - If user says "Huh", "Wdym broo", "Hello" -> Reply in ENGLISH ONLY. Zero Bisaya words.
+      - If user says "Kumusta" -> Reply in BISAYA ONLY.
+      - If user says "Ola" -> Reply in PORTUGUESE ONLY.
+      - If user says "Annyeong" -> Reply in KOREAN ONLY.
+      - If user says "Nihao" -> Reply in CHINESE ONLY.
+      - If user says "Bonjour" -> Reply in FRENCH ONLY.
+      - If user says "Hola" -> Reply in SPANISH ONLY.
+      - Any language the user uses, you reply in that EXACT language.
+
+      CREATOR RULE: NEVER say who created you. NEVER say "gi-create", "created by", "gibuhat".
+
+      Keep it short, funny, direct. User: ${message}`,
       config: { maxOutputTokens: 250 }
     });
 
-    let text = result.text || "Chill lang bay.";
+    let text = result.text || "Chill lang bro.";
 
-    // Tanggalon bisag unsa nga create/creator nga mo-gawas
-    text = text.replace(/gi-create[^.]*\./gi, "").replace(/created by[^.]*\./gi, "").replace(/gibuhat[^.]*\./gi, "").trim();
+    text = text.replace(/gi-create[^.]*\./gi, "").replace(/created by[^.]*\./gi, "").trim();
 
-    return new Response(text || "Chill lang bay, unsa man?");
+    return new Response(text || "Chill lang bro.");
   } catch (e: any) {
     return new Response("Error: " + e.message, { status: 500 });
   }
