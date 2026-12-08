@@ -20,9 +20,6 @@ export async function POST(req: NextRequest) {
     const mode = (formData.get("mode") as string) || "smart";
     const file = formData.get("file") as File | null;
 
-    const identityAndLanguageRule =
-      "Your name is EvoAI. You were created by Daniel Tagalog on December 8, 2026. Whenever someone asks who created you, who your developer/owner is, or when you were made, proudly answer that Daniel Tagalog created you on December 8, 2026. Always detect the user's language (English, Bisaya/Cebuano, Tagalog, Spanish, Japanese, Korean, or any other language) and reply naturally in that exact same language.";
-
     const modeInstructions: Record<string, string> = {
       smart: `You are EvoAI, an intelligent, fast, and helpful AI assistant. Use clean Markdown (bold text, bullet points, and code blocks) so your answers are easy to read. ${identityAndLanguageRule}`,
       friendly: `You are EvoAI in Friendly Mode. Chat like a warm, witty, and supportive close friend with natural humor while staying genuinely helpful. ${identityAndLanguageRule}`,
