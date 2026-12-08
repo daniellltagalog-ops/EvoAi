@@ -16,6 +16,13 @@ interface ChatSession {
   updatedAt: number;
 }
 
+const QUICK_PROMPTS = [
+  { label: "✍️ Write an essay", prompt: "Help me write a short essay about " },
+  { label: "💻 Fix my code", prompt: "Please check and fix this code:\n" },
+  { label: "🇵🇭 Translate to Bisaya", prompt: "Translate this to natural Bisaya: " },
+  { label: "🧠 Summarize text", prompt: "Summarize this into key bullet points:\n" },
+];
+
 export default function EvoAI() {
   const [userName, setUserName] = useState<string>("");
   const [nameInput, setNameInput] = useState<string>("");
@@ -34,6 +41,7 @@ export default function EvoAI() {
 
   const [showMenu, setShowMenu] = useState<boolean>(false);
   const [showSidebar, setShowSidebar] = useState<boolean>(false);
+  const [showAbout, setShowAbout] = useState<boolean>(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -124,6 +132,26 @@ export default function EvoAI() {
       setMessages([]);
       setCurrentSessionId("");
     }
+  };
+
+  const handleClearAllHistory = () => {
+    if (confirm("Delete all saved chat history?")) {
+      setSessions([]);
+      localStorage.removeItem("evoai_sessions");
+      setMessages([]);
+      setCurrentSessionId("");
+      setShowMenu(false);
+      setShowSidebar(false);
+    }
+  };
+
+  const handleChangeName = () => {
+    const updated = prompt("Enter your new name:", userName);
+    if (updated && updated.trim()) {
+      localStorage.setItem("evoai_user", updated.trim());
+      setUserName(updated.trim());
+    }
+    setShowMenu(false);
   };
 
   const handleCopy = (text: string, key: string) => {
@@ -289,6 +317,35 @@ export default function EvoAI() {
         </span>
       </div>
 
+      {/* About EvoAI Modal */}
+      {showAbout && (
+        <div
+          className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+          onClick={() => setShowAbout(false)}
+        >
+          <div
+            className="bg-[#1c1d21] border border-zinc-800 rounded-3xl p-6 max-w-sm w-full shadow-2xl space-y-3 text-center"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <span className="text-4xl font-black bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent">
+              EvoAI
+            </span>
+            <p className="text-xs text-zinc-400">
+              Fast, intelligent, multilingual AI assistant built for everyday answers, coding, and creativity.
+            </p>
+            <div className="bg-[#25262c] rounded-2xl p-3 text-xs text-zinc-300">
+              Created by <span className="font-semibold text-purple-300">Daniel Tagalog</span>
+            </div>
+            <button
+              onClick={() => setShowAbout(false)}
+              className="w-full py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold transition"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Slide-out Chat History Sidebar */}
       {showSidebar && (
         <div
@@ -349,6 +406,14 @@ export default function EvoAI() {
 
             <div className="border-t border-zinc-800 pt-3 mt-2 flex items-center justify-between text-xs text-zinc-400">
               <span>User: {userName}</span>
+              {sessions.length > 0 && (
+                <button
+                  onClick={handleClearAllHistory}
+                  className="text-red-400 hover:underline"
+                >
+                  Clear all
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -405,15 +470,39 @@ export default function EvoAI() {
           </button>
 
           {showMenu && (
-            <div className="absolute right-0 mt-2 w-52 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-3 space-y-2 z-30">
-              <div className="px-2 py-1 border-b border-zinc-800">
-                <p className="text-xs text-zinc-400">Hi, {userName}</p>
+            <div className="absolute right-0 mt-2 w-56 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-2 space-y-1 z-30">
+              <div className="px-3 py-2 border-b border-zinc-800 mb-1">
+                <p className="text-xs text-zinc-400">Signed in as</p>
+                <p className="text-sm font-semibold text-white truncate">
+                  {userName}
+                </p>
               </div>
               <button
                 onClick={handleNewChat}
-                className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 rounded-xl"
+                className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition"
               >
                 ✨ New Conversation
+              </button>
+              <button
+                onClick={handleChangeName}
+                className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition"
+              >
+                ✏️ Edit Your Name
+              </button>
+              <button
+                onClick={handleClearAllHistory}
+                className="w-full text-left px-3 py-2 text-xs text-red-400 hover:bg-zinc-800 rounded-xl transition"
+              >
+                🗑️ Clear Chat History
+              </button>
+              <button
+                onClick={() => {
+                  setShowMenu(false);
+                  setShowAbout(true);
+                }}
+                className="w-full text-left px-3 py-2 text-xs text-zinc-400 hover:bg-zinc-800 rounded-xl transition"
+              >
+                ℹ️ About EvoAI
               </button>
             </div>
           )}
@@ -446,12 +535,12 @@ export default function EvoAI() {
       {/* Main Chat / Empty Hero Screen */}
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 overflow-y-auto relative z-10 flex flex-col">
         {messages.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-center pb-16">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-8">
+          <div className="flex-1 flex flex-col items-center justify-center text-center pb-8">
+            <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-6">
               What&apos;s on your mind?
             </h1>
 
-            <div className="relative flex items-center justify-center">
+            <div className="relative flex items-center justify-center mb-8">
               <div className="absolute w-24 h-24 bg-gradient-to-tr from-cyan-500/30 via-purple-500/30 to-pink-500/30 rounded-full blur-xl animate-pulse" />
               <svg
                 className="w-16 h-16 drop-shadow-[0_0_16px_rgba(168,85,247,0.8)]"
@@ -486,6 +575,20 @@ export default function EvoAI() {
                 />
               </svg>
             </div>
+
+            {/* Quick Prompt Suggestions */}
+            <div className="grid grid-cols-2 gap-2 w-full max-w-md">
+              {QUICK_PROMPTS.map((item, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setInput(item.prompt)}
+                  className="text-left px-3.5 py-2.5 rounded-2xl bg-[#1e1f24]/90 hover:bg-[#26272d] border border-zinc-800/90 text-xs text-zinc-300 transition"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="py-4 space-y-5">
@@ -513,60 +616,85 @@ export default function EvoAI() {
                   {msg.role === "assistant" ? (
                     <div className="prose prose-invert prose-sm max-w-none leading-relaxed">
                       {msg.content ? (
-                        <ReactMarkdown
-                          components={{
-                            code({ className, children, ...props }) {
-                              const codeString = String(children).replace(
-                                /\n$/,
-                                ""
-                              );
-                              const isBlock = Boolean(className);
-                              const copyId = `${idx}-${codeString.slice(0, 10)}`;
-
-                              if (!isBlock) {
-                                return (
-                                  <code
-                                    className="bg-zinc-800 px-1.5 py-0.5 rounded text-pink-300 text-xs"
-                                    {...props}
-                                  >
-                                    {children}
-                                  </code>
+                        <>
+                          <ReactMarkdown
+                            components={{
+                              code({ className, children, ...props }) {
+                                const codeString = String(children).replace(
+                                  /\n$/,
+                                  ""
                                 );
-                              }
+                                const isBlock = Boolean(className);
+                                const copyId = `${idx}-${codeString.slice(0, 10)}`;
 
-                              return (
-                                <div className="relative my-2 rounded-xl overflow-hidden bg-[#1a1b20] border border-zinc-800">
-                                  <div className="flex justify-between items-center px-3 py-1.5 bg-zinc-900 text-xs text-zinc-400">
-                                    <span>
-                                      {className?.replace("language-", "") ||
-                                        "code"}
-                                    </span>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleCopy(codeString, copyId)
-                                      }
-                                      className="hover:text-white transition"
+                                if (!isBlock) {
+                                  return (
+                                    <code
+                                      className="bg-zinc-800 px-1.5 py-0.5 rounded text-pink-300 text-xs"
+                                      {...props}
                                     >
-                                      {copiedKey === copyId
-                                        ? "Copied!"
-                                        : "Copy"}
-                                    </button>
-                                  </div>
-                                  <pre className="p-3 overflow-x-auto text-xs">
-                                    <code className={className} {...props}>
                                       {children}
                                     </code>
-                                  </pre>
-                                </div>
-                              );
-                            },
-                          }}
-                        >
-                          {msg.content}
-                        </ReactMarkdown>
+                                  );
+                                }
+
+                                return (
+                                  <div className="relative my-2 rounded-xl overflow-hidden bg-[#1a1b20] border border-zinc-800">
+                                    <div className="flex justify-between items-center px-3 py-1.5 bg-zinc-900 text-xs text-zinc-400">
+                                      <span>
+                                        {className?.replace("language-", "") ||
+                                          "code"}
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          handleCopy(codeString, copyId)
+                                        }
+                                        className="hover:text-white transition"
+                                      >
+                                        {copiedKey === copyId
+                                          ? "Copied!"
+                                          : "Copy"}
+                                      </button>
+                                    </div>
+                                    <pre className="p-3 overflow-x-auto text-xs">
+                                      <code className={className} {...props}>
+                                        {children}
+                                      </code>
+                                    </pre>
+                                  </div>
+                                );
+                              },
+                            }}
+                          >
+                            {msg.content}
+                          </ReactMarkdown>
+
+                          {!isStreaming && (
+                            <div className="mt-2 flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleCopy(msg.content, `msg-${idx}`)
+                                }
+                                className="text-[11px] text-zinc-500 hover:text-zinc-300 transition"
+                              >
+                                {copiedKey === `msg-${idx}`
+                                  ? "✓ Copied"
+                                  : "📋 Copy reply"}
+                              </button>
+                            </div>
+                          )}
+                        </>
                       ) : (
-                        <span className="inline-block w-2 h-4 bg-purple-400 animate-pulse rounded-sm" />
+                        <div className="flex items-center gap-2 text-xs text-zinc-400 py-1">
+                          <span className="flex gap-1">
+                            <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:-0.3s]" />
+                            <span className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce [animation-delay:-0.15s]" />
+                            <span className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce" />
+                          </span>
+                          <span>EvoAI is thinking...</span>
+                        </div>
                       )}
                     </div>
                   ) : (
@@ -580,7 +708,7 @@ export default function EvoAI() {
         )}
       </main>
 
-      {/* Bottom Input Bar (Same style as your 1st screenshot) */}
+      {/* Bottom Input Bar */}
       <footer className="sticky bottom-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
         <form
           onSubmit={handleSend}
@@ -741,4 +869,5 @@ export default function EvoAI() {
     </div>
   );
 }
+
 
