@@ -154,6 +154,27 @@ export default function EvoAI() {
     setShowMenu(false);
   };
 
+  const handleShareApp = async () => {
+    setShowMenu(false);
+    const shareUrl = window.location.origin;
+    const shareData = {
+      title: "EvoAI",
+      text: "Try EvoAI — fast, smart, and free AI assistant!",
+      url: shareUrl,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+      } catch {
+        // user cancelled share
+      }
+    } else {
+      navigator.clipboard.writeText(shareUrl);
+      alert("Link copied! You can now paste and share it: " + shareUrl);
+    }
+  };
+
   const handleCopy = (text: string, key: string) => {
     navigator.clipboard.writeText(text);
     setCopiedKey(key);
@@ -482,6 +503,12 @@ export default function EvoAI() {
                 className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition"
               >
                 ✨ New Conversation
+              </button>
+              <button
+                onClick={handleShareApp}
+                className="w-full text-left px-3 py-2 text-xs text-cyan-300 hover:bg-zinc-800 rounded-xl transition font-medium"
+              >
+                📤 Share EvoAI Link
               </button>
               <button
                 onClick={handleChangeName}
@@ -869,5 +896,6 @@ export default function EvoAI() {
     </div>
   );
 }
+
 
 
