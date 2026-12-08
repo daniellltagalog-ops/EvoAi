@@ -329,8 +329,7 @@ export default function EvoAI() {
   }
 
   return (
-    <div className="min-h-screen bg-[#131316] text-zinc-100 flex flex-col relative overflow-hidden" 
-      {/* About EvoAI Modal */}
+    <div className="min-h-screen bg-[#131316] text-zinc-100 flex flex-col">
       {showAbout && (
         <div
           className="fixed inset-0 bg-black/75 backdrop-blur-xs z-50 flex items-center justify-center p-4"
