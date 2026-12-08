@@ -7,7 +7,6 @@ interface Message {
   role: "user" | "assistant";
   content: string;
   imagePreview?: string;
-  videoUrl?: string;
 }
 
 interface ChatSession {
@@ -18,10 +17,10 @@ interface ChatSession {
 }
 
 const QUICK_PROMPTS = [
-  { label: "🎬 Generate a video", prompt: "A cinematic drone shot of Cebu beach at sunset, 4k" },
   { label: "✍️ Write an essay", prompt: "Help me write a short essay about " },
   { label: "💻 Fix my code", prompt: "Please check and fix this code:\n" },
   { label: "🇵🇭 Translate to Bisaya", prompt: "Translate this to natural Bisaya: " },
+  { label: "💡 Explain a topic", prompt: "Explain this clearly in simple terms: " },
 ];
 
 export default function EvoAI() {
@@ -32,7 +31,7 @@ export default function EvoAI() {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string>("");
   const [messages, setMessages] = useState<Message[]>([]);
-  const [aiMode, setAiMode] = useState<"smart" | "friendly" | "tutor" | "video">("smart");
+  const [aiMode, setAiMode] = useState<"smart" | "friendly" | "tutor">("smart");
 
   const [input, setInput] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -85,7 +84,6 @@ export default function EvoAI() {
       const cleanMessages = updatedMessages.map((m) => ({
         role: m.role,
         content: m.content,
-        videoUrl: m.videoUrl,
       }));
       let nextSessions: ChatSession[];
       if (existingIndex >= 0) {
@@ -234,45 +232,9 @@ export default function EvoAI() {
     setInput("");
     setIsStreaming(true);
 
+    const fileToSend = selectedFile;
     setSelectedFile(null);
     setPreviewUrl(null);
-
-    if (aiMode === "video") {
-      try {
-        const res = await fetch("/api/video", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ prompt: userMessage.content }),
-        });
-
-        const data = await res.json();
-        if (!res.ok || !data.videoUrl) {
-          throw new Error(data.error || "Failed to generate video.");
-        }
-
-        const assistantMsg: Message = {
-          role: "assistant",
-          content: `Generated video for: "${userMessage.content}"`,
-          videoUrl: data.videoUrl,
-        };
-
-        const finalMessages = [...updatedMessages, assistantMsg];
-        setMessages(finalMessages);
-        saveSessionToStorage(activeSessionId, finalMessages);
-      } catch (err: any) {
-        setMessages((prev) => {
-          const copy = [...prev];
-          copy[copy.length - 1] = {
-            role: "assistant",
-            content: `Video Error: ${err?.message || "Something went wrong."}`,
-          };
-          return copy;
-        });
-      } finally {
-        setIsStreaming(false);
-      }
-      return;
-    }
 
     const formData = new FormData();
     formData.append("message", userMessage.content);
@@ -283,8 +245,8 @@ export default function EvoAI() {
         updatedMessages.map((m) => ({ role: m.role, content: m.content }))
       )
     );
-    if (selectedFile) {
-      formData.append("file", selectedFile);
+    if (fileToSend) {
+      formData.append("file", fileToSend);
     }
 
     try {
@@ -382,7 +344,7 @@ export default function EvoAI() {
               EvoAI
             </span>
             <p className="text-xs text-zinc-400">
-              Fast, intelligent, multilingual AI assistant built for everyday answers, coding, and video creation.
+              Fast, intelligent, multilingual AI assistant built for everyday answers and coding.
             </p>
             <div className="bg-[#25262c] rounded-2xl p-3 text-xs text-zinc-300">
               Created by <span className="font-semibold text-purple-300">Daniel Tagalog</span>
@@ -568,7 +530,6 @@ export default function EvoAI() {
             { id: "smart", label: "✨ Smart" },
             { id: "friendly", label: "😎 Friendly" },
             { id: "tutor", label: "📚 Tutor" },
-            { id: "video", label: "🎬 Video" },
           ] as const
         ).map((m) => (
           <button
@@ -589,7 +550,7 @@ export default function EvoAI() {
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center pb-8">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-6">
-              {aiMode === "video" ? "Describe the video to create" : "What's on your mind?"}
+              What&apos;s on your mind?
             </h1>
 
             <div className="relative flex items-center justify-center mb-8">
@@ -627,12 +588,7 @@ export default function EvoAI() {
                 <button
                   key={i}
                   type="button"
-                  onClick={() => {
-                    if (item.label.includes("Video") || item.label.includes("video")) {
-                      setAiMode("video");
-                    }
-                    setInput(item.prompt);
-                  }}
+                  onClick={() => setInput(item.prompt)}
                   className="text-left px-4 py-3 rounded-2xl bg-[#1c1d21] hover:bg-[#25262c] border border-zinc-800/80 text-xs text-zinc-300 transition"
                 >
                   {item.label}
@@ -666,32 +622,10 @@ export default function EvoAI() {
 
                   {msg.role === "assistant" ? (
                     <div className="prose prose-invert prose-sm max-w-none">
-                      {msg.content || msg.videoUrl ? (
+                      {msg.content ? (
                         <>
-                          {msg.content && (
-                            <ReactMarkdown>{msg.content}</ReactMarkdown>
-                          )}
-                          {msg.videoUrl && (
-                            <div className="mt-3 space-y-2">
-                              <video
-                                src={msg.videoUrl}
-                                controls
-                                autoPlay
-                                loop
-                                playsInline
-                                className="w-full max-w-md rounded-2xl border border-zinc-700 shadow-lg"
-                              />
-                              <a
-                                href={msg.videoUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-block text-xs text-cyan-400 hover:underline"
-                              >
-                                ⬇️ Open / Download Video
-                              </a>
-                            </div>
-                          )}
-                          {!isStreaming && msg.content && (
+                          <ReactMarkdown>{msg.content}</ReactMarkdown>
+                          {!isStreaming && (
                             <div className="mt-2">
                               <button
                                 type="button"
@@ -710,11 +644,7 @@ export default function EvoAI() {
                             <span className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce [animation-delay:0.15s]" />
                             <span className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-bounce [animation-delay:0.3s]" />
                           </span>
-                          <span>
-                            {aiMode === "video"
-                              ? "Generating video (takes 30–60s)..."
-                              : "EvoAI is thinking..."}
-                          </span>
+                          <span>EvoAI is thinking...</span>
                         </div>
                       )}
                     </div>
@@ -730,16 +660,13 @@ export default function EvoAI() {
       </main>
 
       <footer className="sticky bottom-0 z-20 p-3 bg-[#131316]/90 backdrop-blur-md">
-        <form
-          onSubmit={handleSend}
-          className="max-w-2xl mx-auto bg-[#1e1f24] border border-zinc-800 rounded-3xl p-3 shadow-xl"
-        >
+        <form onSubmit={handleSend} className="max-w-2xl mx-auto">
           {previewUrl && (
-            <div className="relative inline-block mb-2">
+            <div className="relative inline-block mb-2 ml-2">
               <img
                 src={previewUrl}
                 alt="Preview"
-                className="h-16 rounded-xl object-cover border border-zinc-700"
+                className="h-16 rounded-xl border border-zinc-700"
               />
               <button
                 type="button"
@@ -747,143 +674,87 @@ export default function EvoAI() {
                   setSelectedFile(null);
                   setPreviewUrl(null);
                 }}
-                className="absolute -top-2 -right-2 bg-zinc-800 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center"
+                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center"
               >
                 ✕
               </button>
             </div>
           )}
 
-          <textarea
-            rows={1}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-              }
-            }}
-            placeholder={
-              aiMode === "video"
-                ? "Describe the video you want to generate..."
-                : "Ask EvoAI..."
-            }
-            className="w-full bg-transparent text-sm text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none px-1 mb-2"
-          />
+          <div className="bg-[#1e1f24] border border-zinc-800 rounded-3xl px-3 py-2 shadow-lg">
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask EvoAI anything..."
+              className="w-full bg-transparent px-2 py-1.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none"
+            />
 
-          <div className="flex items-center justify-between">
-            <div>
-              <input
-                type="file"
-                accept="image/*"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
-                title="Upload Image"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
+            <div className="flex items-center justify-between pt-1.5">
+              <div className="flex items-center gap-1">
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                  title="Attach Image"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 4v16m8-8H4"
-                  />
-                </svg>
-              </button>
-            </div>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={handleVoiceInput}
-                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
-                title="Voice Input"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleVoiceInput}
+                  className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                  title="Voice Input"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 10v2a7 7 0 01-14 0v-2"
-                  />
-                </svg>
-              </button>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M19 10v2a7 7 0 01-14 0v-2" />
+                  </svg>
+                </button>
 
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                ref={cameraInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
-                title="Take Photo"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  viewBox="0 0 24 24"
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  ref={cameraInputRef}
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="p-2 text-zinc-400 hover:text-white rounded-full hover:bg-zinc-800 transition"
+                  title="Take Photo"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </button>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
 
-              <button
-                type="submit"
-                disabled={(!input.trim() && !selectedFile) || isStreaming}
-                className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 text-white flex items-center justify-center disabled:opacity-40 transition shadow-md"
-                title="Send"
-              >
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2.5}
-                  viewBox="0 0 24 24"
+                <button
+                  type="submit"
+                  disabled={(!input.trim() && !selectedFile) || isStreaming}
+                  className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 text-white flex items-center justify-center disabled:opacity-40 transition shadow-md"
+                  title="Send"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 19V5m0 0l-6 6m6-6l6 6"
-                  />
-                </svg>
-              </button>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-6 6m6-6l6 6" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
         </form>
@@ -891,5 +762,6 @@ export default function EvoAI() {
     </div>
   );
 }
+
 
 
