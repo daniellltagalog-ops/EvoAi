@@ -1,4 +1,4 @@
-"use client";
+mo"use client";
 
 import React, { useState, useEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
@@ -329,15 +329,7 @@ export default function EvoAI() {
   }
 
   return (
-    <div className="min-h-screen bg-[#131316] text-zinc-100 flex flex-col relative overflow-hidden">
-      {/* Subtle Ambient Background Watermark Logo */}
-      <div className="fixed inset-0 flex items-center justify-center pointer-events-none select-none overflow-hidden">
-        <div className="w-80 h-80 rounded-full bg-gradient-to-tr from-cyan-500/10 via-purple-600/10 to-pink-500/10 blur-3xl" />
-        <span className="absolute text-[260px] font-black bg-gradient-to-b from-white/[0.03] to-transparent bg-clip-text text-transparent">
-          E
-        </span>
-      </div>
-
+    <div className="min-h-screen bg-[#131316] text-zinc-100 flex flex-col relative overflow-hidden" 
       {/* About EvoAI Modal */}
       {showAbout && (
         <div
