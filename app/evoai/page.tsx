@@ -926,4 +926,5 @@ if (!isLoggedIn) {
     </form>
   </footer>
 </div>
-              
+  );
+}      
