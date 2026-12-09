@@ -366,35 +366,31 @@ export default function EvoAI() {
     }
   };
 
-  if (!isLoggedIn) {
-    return (
-      <div className="min-h-dvh bg-[#131316] text-white flex items-center justify-center p-4 relative">
-        <div className="absolute w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="bg-[#1c1d21]/90 backdrop-blur-xl border border-zinc-800 p-8 rounded-3xl max-w-md w-full shadow-2xl relative z-10">
-          <div className="flex justify-center mb-4">
-            <span className="text-4xl font-extrabold bg-gradient-to-tr from-cyan-400 via-purple-500 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_15px_rgba(168,85,247,0.6)]">
-              E
-            </span>
-          </div>
-          <h1 className="text-2xl font-bold text-center mb-2">
-            Welcome to EvoAI
-          </h1>
-          <p className="text-zinc-400 text-sm text-center mb-6">
-            Enter your name to start chatting with EvoAI in any language.
-          </p>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <input
-              type="text"
-              placeholder="Your name..."
-              value={nameInput}
-              onChange={(e) => setNameInput(e.target.value)}
-              className="w-full px-4 py-3.5 rounded-2xl bg-[#26272c] border border-zinc-700/70 focus:outline-none focus:border-purple-500 text-sm"
-              required
-            />
-            <button
+if (!isLoggedIn) {
+  return (
+    <div className="min-h-dvh bg-white text-black flex items-center justify-center p-4 relative">
+      <div className="bg-white border border-gray-200 p-8 rounded-3xl max-w-md w-full shadow-xl relative z-10">
+        <div className="flex justify-center mb-4">
+          <span className="text-4xl font-extrabold text-black">E</span>
+        </div>
+        <h1 className="text-2xl font-bold text-center mb-2">Welcome to EvoAI</h1>
+        <p className="text-gray-500 text-sm text-center mb-6">
+          Enter your name to start chatting with EvoAI in any language.
+        </p>
+        <form onSubmit={handleLogin} className="space-y-4">
+          <input
+            type="text"
+            placeholder="Your name..."
+            value={nameInput}
+            onChange={(e) => setNameInput(e.target.value)}
+            className="w-full px-4 py-3.5 rounded-2xl bg-gray-100 border border-gray-300 text-black placeholder-gray-400 outline-none focus:ring-2 focus:ring-black"
+            required
+          />
+             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-cyan-500 via-purple-600 to-pink-500 hover:opacity-90 font-semibold py-3.5 rounded-2xl transition shadow-lg shadow-purple-500/25"
-            >
+              className="w-full bg-black text-white py-3.5 rounded-2xl font-semibold"
+             >
+            
               Get Started
             </button>
           </form>
