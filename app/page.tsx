@@ -288,9 +288,7 @@ export default function EvoAI() {
     if (aiMode === "image") {
       const promptText = userMessage.content || "Digital art masterpiece";
       const seed = Math.floor(Math.random() * 1000000);
-      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?width=1024&height=1024&nologo=true`
-        promptText
-      )}?width=1024&height=1024&seed=${seed}&nologo=true`;
+      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptText)}?width=1024&height=1024&seed=${seed}`;
 
       const assistantMsg: Message = {
         role: "assistant",
