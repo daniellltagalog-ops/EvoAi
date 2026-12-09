@@ -663,7 +663,7 @@ if (!isLoggedIn) {
             </div>
           </div>
         ) : (
-          <div className="py-4 space-y-5">
+          <div className="py-4 space-y-5">pb-40
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -808,8 +808,7 @@ if (!isLoggedIn) {
           className="w-full bg-transparent text-[17px] leading-[1.65] placeholder:text-zinc-400 focus:outline-none resize-none max-h-[120px] py-2"
         />
 
-              
-        className="w-full bg-transparent text-[15px] ..."
+            
             <div className="relative" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
