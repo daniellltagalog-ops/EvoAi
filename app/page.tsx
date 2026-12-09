@@ -1,4 +1,4 @@
- "use client";
+"use client";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -16,9 +16,10 @@ export default function Home() {
         <p className="text-[22px] font-extrabold">EvoPay</p>
         <p className="text-white/70 text-[14px] mt-2">Balance</p>
         <p className="text-[36px] font-extrabold">₱{balance.toFixed(2)}</p>
-        <div className="flex gap-2 mt-3">
-          <Link href="/paymango-signup" className="border border-white/40 px-4 py-2 rounded-full text-[14px]">+ Cash In</Link>
-          <Link href="/paymango-signup" className="border border-white/40 px-4 py-2 rounded-full text-[14px]">Transfer →</Link>
+        <div className="flex gap-2 mt-3 flex-wrap">
+          <Link href="/paymango-home" className="border border-white/40 px-4 py-2 rounded-full text-[14px]">+ Cash In</Link>
+          <Link href="/paymango-home" className="border border-white/40 px-4 py-2 rounded-full text-[14px]">Transfer →</Link>
+          <Link href="/paymango-home" className="border border-white/40 px-4 py-2 rounded-full text-[14px]">Cash Out</Link>
         </div>
       </div>
 
@@ -39,11 +40,11 @@ export default function Home() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 bg-white flex justify-around py-3 border-t">
-        <p className="text-[#0a3d91] font-bold text-[13px]">🏠 Home</p>
-        <p className="text-slate-500 text-[13px]">Services</p>
-        <p className="text-slate-500 text-[13px]">Activity</p>
-        <p className="text-slate-500 text-[13px]">Wallet</p>
-        <p className="text-slate-500 text-[13px]">Profile</p>
+        <Link href="/" className="text-[#0a3d91] font-bold text-[13px]">🏠 Home</Link>
+        <Link href="/" className="text-slate-500 text-[13px]">Services</Link>
+        <Link href="/activity" className="text-slate-500 text-[13px]">Activity</Link>
+        <Link href="/paymango-home" className="text-slate-500 text-[13px]">Wallet</Link>
+        <Link href="/" className="text-slate-500 text-[13px]">Profile</Link>
       </div>
     </div>
   );
