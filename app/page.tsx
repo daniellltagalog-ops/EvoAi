@@ -626,7 +626,7 @@ if (!isLoggedIn) {
         ))}
       </div>
 
-      <main className="flex-1 min-h-0 max-w-2xl w-full mx-auto px-4 pb-28 overflow-y-auto overscroll-y-contain relative z-10 flex flex-col">
+      <main className="flex-1 min-h-0 max-w-2xl w-full mx-auto px-4 pb-44 overflow-y-auto overscroll-y-contain relative z-10 flex flex-col">
         {messages.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center pb-4">
             <h1 className="text-2xl sm:text-3xl font-semibold text-zinc-100 tracking-tight mb-6">
