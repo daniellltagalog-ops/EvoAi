@@ -511,7 +511,7 @@ if (!isLoggedIn) {
       )}
 
       <header className="shrink-0 z-20 px-4 py-3 flex items-center justify-between bg-[#131316]/85 backdrop-blur-md">
-        <a href="/" className="p-2 text-white text-[26px] font-bold leading-none"...">‹</a>
+        <a href="/" className="p-2 text-white text-[26px] font-bold leading-none">←</a>
         <button
           onClick={() => setShowSidebar(true)}
           className="p-2 text-zinc-300 hover:text-white rounded-xl hover:bg-zinc-800/60 transition"
