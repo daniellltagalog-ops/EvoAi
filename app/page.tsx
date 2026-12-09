@@ -672,7 +672,7 @@ if (!isLoggedIn) {
                 }`}
               >
                 <div
-                  className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                  className="max-w-[90%] rounded-2xl px-4 py-3 text-[17px] leading-[1.65]"
                     msg.role === "user"
                       ? "bg-[#26272d] text-zinc-100"
                       : "bg-transparent text-zinc-200"
@@ -687,7 +687,7 @@ if (!isLoggedIn) {
                   )}
 
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-invert prose-sm max-w-none">
+                    <div className="prose prose-invert max-w-none text-[17px] leading-[1.65]">
                       {msg.content || msg.generatedImage ? (
                         <>
                           {msg.content && (
@@ -738,7 +738,7 @@ if (!isLoggedIn) {
                       )}
                     </div>
                   ) : (
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                    <p className="whitespace-pre-wrap break-words text-[17px] leading-[1.65]">{msg.content}</p>
                   )}
                 </div>
               </div>
@@ -808,8 +808,7 @@ if (!isLoggedIn) {
                 ? "Describe the image you want to create..."
                 : "Ask EvoAI anything..."
             }
-            className="w-full bg-transparent text-base text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none max-h-[120px] leading-snug"
-          />
+            className="w-full bg-transparent text-[17px] leading-[1.65] placeholder:text-zinc-400 focus:outline-none resize-none max-h-[120px] py-2"
 
           <div className="flex items-center justify-between pt-0.5">
             <div className="relative" onClick={(e) => e.stopPropagation()}>
