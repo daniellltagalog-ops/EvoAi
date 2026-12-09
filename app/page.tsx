@@ -672,12 +672,13 @@ if (!isLoggedIn) {
                 }`}
               >
                 <div
-                  className="max-w-[90%] rounded-2xl px-4 py-3 text-[17px] leading-[1.65]"
-                    msg.role === "user"
-                      ? "bg-[#26272d] text-zinc-100"
-                      : "bg-transparent text-zinc-200"
-                  }`}
-                >
+  className={`max-w-[90%] rounded-2xl px-4 py-3 text-[17px] leading-[1.65] ${
+    msg.role === "user"
+      ? "bg-[#26272d] text-zinc-100"
+      : "bg-transparent text-zinc-200"
+  }`}
+>
+                
                   {msg.imagePreview && (
                     <img
                       src={msg.imagePreview}
