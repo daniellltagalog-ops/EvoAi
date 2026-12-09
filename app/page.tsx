@@ -805,13 +805,15 @@ if (!isLoggedIn) {
               }
             }}
             placeholder={
-              aiMode === "image"
-                ? "Describe the image you want to create..."
-                : "Ask EvoAI anything..."
-            }
-            className="w-full bg-transparent text-[17px] leading-[1.65] placeholder:text-zinc-400 focus:outline-none resize-none max-h-[120px] py-2"
-
-          <div className="flex items-center justify-between pt-0.5">
+                    <textarea
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Ask EvoAi..."
+          rows={1}
+          className="w-full bg-transparent text-[17px] leading-[1.65] placeholder:text-zinc-400 focus:outline-none resize-none max-h-[120px] py-2"
+        />
+              
+        <div className="flex items-center justify-between">
             <div className="relative" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
