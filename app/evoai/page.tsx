@@ -1,29 +1,73 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
+import Link from "next/link";
 
-export default function PayMangoSignup() {
-  const [name, setName] = useState("");
-  const [number, setNumber] = useState("");
-  const [pin, setPin] = useState("");
+export default function EvoAi() {
+  const [msgs, setMsgs] = useState([
+    { from: "me", text: "A futuristic cyberpunk city in Cebu at night, neon lights, 4k" },
+    { from: "ai", text: 'Here is your generated image for: "A futuristic cyberpunk city in Cebu at night, neon lights, 4k"' },
+  ]);
+  const [input, setInput] = useState("");
+
+  const send = () => {
+    if (!input.trim()) return;
+    setMsgs([...msgs, { from: "me", text: input }]);
+    setInput("");
+    setTimeout(() => {
+      setMsgs((m) => [...m, { from: "ai", text: "Hala, mao na diay na karon? Pagkat-on pud usahay oy, dili kay mag-rely lang ka nako! Naa pa kay ikapangutana?" }]);
+    }, 600);
+  };
 
   return (
-    <div className="min-h-screen bg-[#eaf4ff] p-5 pb-28 font-sans">
-      <Link href="/evoai" className="text-[#0a3d91] font-bold text-[18px]">‹ Back</Link>
-      <h1 className="text-[24px] font-extrabold mt-3 text-[#0b1e3a]">PayMango Signup</h1>
-      <p className="text-slate-500 text-[13px]">Create your PayMango account</p>
+    <div className="min-h-screen bg-[#141414] text-white flex flex-col">
+      {/* IBABAW - PAREHA SA PIC */}
+      <div className="flex items-center justify-between px-4 py-3">
+        <Link href="/" className="text-2xl">☰</Link>
+        <div className="text-4xl font-extrabold bg-gradient-to-b from-blue-400 to-purple-500 bg-clip-text text-transparent">E</div>
+        <button className="text-2xl">⌄</button>
+      </div>
 
-      <div className="bg-white rounded-[18px] p-5 mt-4 shadow-sm">
-        <p className="text-[13px] font-bold">Full Name</p>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Juan Dela Cruz" className="w-full bg-[#eaf4ff] rounded-[12px] px-4 py-3 mt-2 outline-none" />
+      {/* CHAT */}
+      <div className="flex-1 px-4 pb-32 space-y-4 overflow-y-auto">
+        {msgs.map((m, i) => (
+          <div key={i} className={m.from === "me" ? "flex justify-end" : "flex justify-start"}>
+            {m.from === "me" ? (
+              <div className="bg-[#2B2B2B] rounded-2xl px-4 py-3 max-w-[85%]">{m.text}</div>
+            ) : (
+              <div className="max-w-[90%]">
+                <p>{m.text}</p>
+                {i === 1 && (
+                  <div className="mt-3">
+                    <img src="https://image.pollinations.ai/prompt/A%20futuristic%20cyberpunk%20city%20in%20Cebu%20at%20night%20neon%20lights" className="rounded-2xl w-full" />
+                    <p className="text-cyan-400 mt-2 text-sm">⬇️ Open / Save Full Image</p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
 
-        <p className="text-[13px] font-bold mt-4">Phone Number</p>
-        <input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="0917..." className="w-full bg-[#eaf4ff] rounded-[12px] px-4 py-3 mt-2 outline-none" />
-
-        <p className="text-[13px] font-bold mt-4">Create PIN</p>
-        <input value={pin} onChange={(e) => setPin(e.target.value)} placeholder="****" className="w-full bg-[#eaf4ff] rounded-[12px] px-4 py-3 mt-2 outline-none" />
-
-        <button onClick={() => alert("Welcome to PayMango, " + name + "!")} className="w-full bg-[#0a3d91] text-white py-3 rounded-full font-bold mt-5">Create Account</button>
+      {/* UBOS - INPUT - PAREHA SA PIC */}
+      <div className="fixed bottom-0 left-0 right-0 p-3 bg-[#141414]">
+        <div className="bg-[#1E1E1E] rounded-3xl p-3 border border-white/10">
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder="Ask EvoAi anything..."
+            className="w-full bg-transparent outline-none px-2 py-1 text-white placeholder-gray-500"
+          />
+          <div className="flex items-center justify-between mt-2 px-1">
+            <button className="text-3xl">+</button>
+            <div className="flex items-center gap-4">
+              <button className="text-2xl">🎤</button>
+              <button className="text-2xl">📷</button>
+              <button onClick={send} className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-2xl">↑</button>
+            </div>
+          </div>
+        </div>
+        <Link href="/" className="block text-center text-xs text-gray-500 mt-2">← Balik sa EvoOneGo</Link>
       </div>
     </div>
   );
