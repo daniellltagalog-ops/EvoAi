@@ -789,29 +789,25 @@ if (!isLoggedIn) {
             className="hidden"
           />
 
-          <textarea
-            rows={1}
-            value={input}
-            onChange={(e) => {
-              setInput(e.target.value);
-              e.target.style.height = "auto";
-              e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-                e.currentTarget.style.height = "auto";
-              }
-            }}
-            placeholder={
-                    <textarea
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask EvoAi..."
+       <textarea
           rows={1}
+          value={input}
+          onChange={(e) => {
+            setInput(e.target.value);
+            e.target.style.height = "auto";
+            e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleSend();
+              e.currentTarget.style.height = "auto";
+            }
+          }}
+          placeholder="Ask EvoAi..."
           className="w-full bg-transparent text-[17px] leading-[1.65] placeholder:text-zinc-400 focus:outline-none resize-none max-h-[120px] py-2"
         />
+
               
         <div className="flex items-center justify-between">
             <div className="relative" onClick={(e) => e.stopPropagation()}>
