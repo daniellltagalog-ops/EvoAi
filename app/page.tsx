@@ -795,7 +795,7 @@ if (!isLoggedIn) {
           onChange={(e) => {
             setInput(e.target.value);
             e.target.style.height = "auto";
-            e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+            e.target.style.height = `${Math.min(e.target.scrollHeight, 80)}px`;
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -809,7 +809,7 @@ if (!isLoggedIn) {
         />
 
               
-        <div className="flex items-center justify-between">
+        className="w-full bg-transparent text-[15px] ..."
             <div className="relative" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
