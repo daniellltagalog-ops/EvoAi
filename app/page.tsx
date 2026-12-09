@@ -68,9 +68,12 @@ export default function EvoAI() {
     }
   }, []);
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    useEffect(() => {
+    const timer = setTimeout(() => {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [messages, isStreaming]);
 
   const saveSessionToStorage = (
     sessionId: string,
@@ -295,10 +298,11 @@ export default function EvoAI() {
         generatedImage: imageUrl,
       };
 
-      const finalMessages = [...updatedMessages, assistantMsg];
+           const finalMessages = [...updatedMessages, assistantMsg];
       setMessages(finalMessages);
       saveSessionToStorage(activeSessionId, finalMessages);
       setIsStreaming(false);
+      setAiMode("smart");
       return;
     }
 
