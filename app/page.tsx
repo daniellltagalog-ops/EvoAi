@@ -748,7 +748,7 @@ export default function EvoAI() {
             <div ref={messagesEndRef} className="h-4" />
           </div>
         )}
-      </main>       <footer className="shrink-0 max-w-2xl w-full mx-auto px-4 pb-4 pt-2 bg-[#131316] relative z-20">
+      </main> <footer className="shrink-0 max-w-2xl w-full mx-auto px-4 pb-4 pt-2 bg-[#131316] relative z-20">
         {previewUrl && (
           <div className="mb-2 inline-flex items-center gap-2 bg-[#1e1f24] border border-zinc-700 rounded-2xl p-2">
             <img
@@ -767,8 +767,12 @@ export default function EvoAI() {
         )}
 
         <form
-          onSubmit={handleSend}
-          className="relative flex items-center gap-2 bg-[#1c1d21] border border-zinc-800 focus-within:border-purple-500/60 rounded-3xl px-3 py-2 shadow-xl"
+          onSubmit={(e) => {
+            handleSend(e);
+            const textarea = e.currentTarget.querySelector("textarea");
+            if (textarea) textarea.style.height = "auto";
+          }}
+          className="relative bg-[#1c1d21] border border-zinc-800 focus-within:border-purple-500/60 rounded-3xl px-4 pt-3.5 pb-2.5 shadow-xl flex flex-col gap-2.5"
         >
           <input
             ref={fileInputRef}
@@ -786,115 +790,147 @@ export default function EvoAI() {
             className="hidden"
           />
 
-          <div className="relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              onClick={() => setShowPlusMenu(!showPlusMenu)}
-              className="w-9 h-9 rounded-full bg-[#26272d] hover:bg-zinc-700 text-zinc-300 flex items-center justify-center transition text-lg"
-              title="More options"
-            >
-              +
-            </button>
-
-            {showPlusMenu && (
-              <div className="absolute bottom-14 left-0 w-64 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-2 space-y-1 z-30">
-                <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Tools & Media
-                </p>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
-                >
-                  <span>🖼️</span> Upload Image
-                </button>
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
-                >
-                  <span>📷</span> Take Photo
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setAiMode(aiMode === "image" ? "smart" : "image");
-                    setShowPlusMenu(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-xs text-purple-300 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
-                >
-                  <span>🎨</span> {aiMode === "image" ? "Switch to Chat" : "Generate Image"}
-                </button>
-
-                <div className="border-t border-zinc-800 my-1 pt-1">
-                  <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
-                    Quick Prompts
-                  </p>
-                  {QUICK_PROMPTS.map((item, i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => {
-                        if (item.label.includes("image")) {
-                          setAiMode("image");
-                        } else if (aiMode === "image") {
-                          setAiMode("smart");
-                        }
-                        setInput(item.prompt);
-                        setShowPlusMenu(false);
-                      }}
-                      className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 rounded-xl transition truncate"
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          <input
-            type="text"
+          <textarea
+            rows={1}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => {
+              setInput(e.target.value);
+              e.target.style.height = "auto";
+              e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+                e.currentTarget.style.height = "auto";
+              }
+            }}
             placeholder={
               aiMode === "image"
                 ? "Describe the image you want to create..."
                 : "Ask EvoAI anything..."
             }
-            className="flex-1 bg-transparent text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none px-1"
+            className="w-full bg-transparent text-base text-zinc-100 placeholder-zinc-500 focus:outline-none resize-none max-h-[120px] leading-snug"
           />
 
-          <button
-            type="button"
-            onClick={handleVoiceInput}
-            className="p-2 text-zinc-400 hover:text-cyan-300 transition"
-            title="Voice input"
-          >
-            🎤
-          </button>
+          <div className="flex items-center justify-between pt-0.5">
+            <div className="relative" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={() => setShowPlusMenu(!showPlusMenu)}
+                className="w-9 h-9 rounded-full hover:bg-zinc-800 text-zinc-300 flex items-center justify-center transition text-2xl font-light"
+                title="More options"
+              >
+                +
+              </button>
 
-          {isStreaming ? (
-            <button
-              type="button"
-              onClick={handleStopStreaming}
-              className="w-9 h-9 rounded-full bg-red-500/20 text-red-400 hover:bg-red-500/30 flex items-center justify-center transition"
-              title="Stop generating"
-            >
-              ⏹
-            </button>
-          ) : (
-            <button
-              type="submit"
-              disabled={!input.trim() && !selectedFile}
-              className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 disabled:opacity-35 text-white flex items-center justify-center transition shadow-md"
-              title="Send"
-            >
-              ↑
-            </button>
-          )}
+              {showPlusMenu && (
+                <div className="absolute bottom-12 left-0 w-64 bg-[#1e1f24] border border-zinc-800 rounded-2xl shadow-2xl p-2 space-y-1 z-30">
+                  <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                    Tools & Media
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
+                  >
+                    <span>🖼️</span> Upload Image
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="w-full text-left px-3 py-2 text-xs text-zinc-200 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
+                  >
+                    <span>📷</span> Take Photo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAiMode(aiMode === "image" ? "smart" : "image");
+                      setShowPlusMenu(false);
+                    }}
+                    className="w-full text-left px-3 py-2 text-xs text-purple-300 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
+                  >
+                    <span>🎨</span> {aiMode === "image" ? "Switch to Chat" : "Generate Image"}
+                  </button>
+
+                  <div className="border-t border-zinc-800 my-1 pt-1">
+                    <p className="px-3 pt-1 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                      Quick Prompts
+                    </p>
+                    {QUICK_PROMPTS.map((item, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => {
+                          if (item.label.includes("image")) {
+                            setAiMode("image");
+                          } else if (aiMode === "image") {
+                            setAiMode("smart");
+                          }
+                          setInput(item.prompt);
+                          setShowPlusMenu(false);
+                        }}
+                        className="w-full text-left px-3 py-2 text-xs text-zinc-300 hover:bg-zinc-800 rounded-xl transition truncate"
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleVoiceInput}
+                className="w-9 h-9 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 flex items-center justify-center transition"
+                title="Voice input"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className="w-9 h-9 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 flex items-center justify-center transition"
+                title="Camera"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                </svg>
+              </button>
+
+              {isStreaming ? (
+                <button
+                  type="button"
+                  onClick={handleStopStreaming}
+                  className="w-10 h-10 shrink-0 rounded-full bg-red-500/20 text-red-400 hover:bg-red-500/30 flex items-center justify-center transition"
+                  title="Stop generating"
+                >
+                  ⏹
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={!input.trim() && !selectedFile}
+                  className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-tr from-cyan-500 via-purple-600 to-pink-500 disabled:opacity-40 text-white flex items-center justify-center transition shadow-md"
+                  title="Send"
+                >
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          </div>
         </form>
       </footer>
     </div>
   );
-}
+                    }
+              
