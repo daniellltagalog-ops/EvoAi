@@ -28,7 +28,7 @@ export default function Login() {
           <div className="flex gap-2"><span className="bg-[#F1F5F9] rounded-full px-4 py-3 text-black text-[14px]">+63</span><input placeholder="9XX XXX XXXX" className="flex-1 bg-[#F1F5F9] rounded-full px-4 py-3 outline-none text-black text-[14px] placeholder:text-slate-400" /></div>
         )}
         <div className="flex items-center bg-[#F1F5F9] rounded-full pr-4"><input placeholder="Password" type={showPass ? "text" : "password"} className="flex-1 bg-transparent rounded-full px-4 py-3 outline-none text-black text-[14px] placeholder:text-slate-400" /><button type="button" onClick={() => setShowPass(!showPass)} className="text-[13px] text-black font-bold">{showPass ? "Hide" : "Show"}</button></div>
-        <p className="text-right text-[12px] font-bold text-[#0a3d91]">Forgot Password?</p>
+        <Link href="/forgot-password" className="block text-right text-[12px] font-bold text-[#0a3d91]">Forgot Password?</Link>
         <Link href="/" className="block bg-[#0a3d91] text-white text-center rounded-full py-3 font-bold text-[14px]">Log In</Link>
       </div>
       <p className="text-center mt-4 text-black text-[13px]">No account? <Link href="/signup" className="font-bold text-[#0a3d91]">Sign Up</Link></p>
