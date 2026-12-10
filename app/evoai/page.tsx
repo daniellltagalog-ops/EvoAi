@@ -664,7 +664,7 @@ if (!isLoggedIn) {
             </div>
           </div>
         ) : (
-          <div className="py-4 space-y-5">pb-40
+          <div className={`${msg.role === "user" ? "max-w-[75%]" : "max-w-[80%]"} rounded-2xl px-4 py-3 text-sm leading-relaxed ${
             {messages.map((msg, idx) => (
               <div
                 key={idx}
@@ -770,8 +770,7 @@ if (!isLoggedIn) {
           onSubmit={(e) => {
             handleSend(e);
             const textarea = e.currentTarget.querySelector("textarea");
-            if (textarea) textarea.style.height = "auto";
-          }}
+            className="relative bg-[#1c1d21] border border-white/10 rounded-3xl p-2 flex items-end gap-2 focus-within:border-[#06B6D4]/60 shadow-2xl"
           className="relative bg-[#1c1d21] border border-zinc-800 focus-within:border-purple-500/60 rounded-3xl px-4 pt-3.5 pb-2.5 shadow-xl flex flex-col gap-2.5"
         >
           <input
@@ -845,7 +844,7 @@ if (!isLoggedIn) {
                       setAiMode(aiMode === "image" ? "smart" : "image");
                       setShowPlusMenu(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-xs text-purple-300 hover:bg-zinc-800 rounded-xl transition flex items-center gap-2"
+                    className="w-full text-left px-3 py-2 text-xs text-[#00FFE0]:bg-zinc-800 rounded-xl transition flex items-center gap-2"
                   >
                     <span>🎨</span> {aiMode === "image" ? "Switch to Chat" : "Generate Image"}
                   </button>
