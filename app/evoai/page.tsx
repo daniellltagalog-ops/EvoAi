@@ -664,21 +664,21 @@ if (!isLoggedIn) {
             </div>
           </div>
         ) : (
-          <div className={`${msg.role === "user" ? "max-w-[75%]" : "max-w-[80%]"} rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-            {messages.map((msg, idx) => (
-              <div
+              <div className="py-4 space-y-5">
+              {messages.map((msg, idx) => (
+                <div
                 key={idx}
                 className={`flex flex-col ${
                   msg.role === "user" ? "items-end" : "items-start"
                 }`}
               >
                 <div
-  className={`max-w-[90%] rounded-2xl px-4 py-3 text-[17px] leading-[1.65] ${
-    msg.role === "user"
-      ? "bg-[#26272d] text-zinc-100"
-      : "bg-transparent text-zinc-200"
-  }`}
->
+                className={`${msg.role === "user" ? "max-w-[75%]" : "max-w-[80%]"} rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                msg.role === "user"
+                ? "bg-[#26272d] text-zinc-100"
+                : "bg-transparent text-zinc-200"
+                 }`}
+                  >
                 
                   {msg.imagePreview && (
                     <img
