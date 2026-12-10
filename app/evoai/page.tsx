@@ -851,3 +851,7 @@ if (!isLoggedIn) {
     </button>
   </div>
 </form>
+</footer>
+</div>
+);
+}
