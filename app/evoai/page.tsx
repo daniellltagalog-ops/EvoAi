@@ -781,12 +781,12 @@ if (!isLoggedIn) {
             className="hidden"
           />
             <input
-           value={input}
-           onChange={(e) => setInput(e.target.value)}
-           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-           placeholder="Ask EvoAI anything..."
-           className="flex-1 bg-transparent outline-none text-sm text-zinc-100 placeholder:text-zinc-500"
-           />
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" ...
+          placeholder="Ask EvoAI anything..."
+          className="flex-1 bg-transparent outline-none ..."
+          />
          <textarea
           rows={1}
           value={input}
