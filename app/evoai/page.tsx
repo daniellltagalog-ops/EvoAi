@@ -823,7 +823,7 @@ if (!isLoggedIn) {
           </button>
           <button
             type="button"
-            onClick={() => setShowCamera(true)}
+            onClick={() => { fileInputRef.current?.click(); setShowPlusMenu(false); }}
             className="w-full text-left px-3 py-2 text-xs text-[#00FFE0] hover:bg-zinc-800 rounded-xl transition"
           >
             Take Photo
@@ -831,7 +831,7 @@ if (!isLoggedIn) {
           <button
             type="button"
             onClick={() => {
-              setMode("image");
+              setAiMode("image");
               setShowPlusMenu(false);
             }}
             className="w-full text-left px-3 py-2 text-xs text-[#00FFE0] hover:bg-zinc-800 rounded-xl transition"
