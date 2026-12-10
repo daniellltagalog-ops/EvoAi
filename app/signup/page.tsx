@@ -34,5 +34,3 @@ export default function Signup() {
       </div>
       <p className="text-center mt-4 text-black text-[13px]">Already have account? <Link href="/login" className="font-bold text-[#0a3d91]">Log In</Link></p>
     </div>
-  );
-}
