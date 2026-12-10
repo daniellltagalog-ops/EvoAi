@@ -33,15 +33,14 @@ export default function EvoAI() {
         ))}
       </div>
 
-      <form onSubmit={send} className="fixed bottom-4 left-3 right-3 flex items-center gap-2">
-        <div className="flex-1 bg-[#3B3B3B] rounded-full px-4 py-3 flex items-center gap-2">
-          <button type="button" onClick={() => fileRef.current?.click()} className="text-white text-[26px] leading-none shrink-0">+</button>
-          <input ref={fileRef} type="file" accept="image/*" className="hidden" />
-          <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask anything..." className="flex-1 bg-transparent outline-none text-white text-[16px] placeholder:text-white/60" />
-        </div>
-        <button type="submit" className="w-[52px] h-[52px] bg-black rounded-full flex items-center justify-center shrink-0">
-          <div className="w-[16px] h-[16px] bg-white rounded-[3px]" />
+      <form onSubmit={send} className="fixed bottom-4 left-3 right-3 bg-[#1a1a1a] rounded-[22px] px-3 py-3 flex items-center gap-2 shadow-lg">
+        <button type="button" className="w-[38px] h-[38px] bg-white/10 rounded-full flex items-center justify-center text-white text-[22px] shrink-0">+</button>
+        <button type="button" onClick={() => fileRef.current?.click()} className="w-[38px] h-[38px] bg-white/10 rounded-full flex items-center justify-center shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
         </button>
+        <input ref={fileRef} type="file" accept="image/*" className="hidden" />
+        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask EvoAI anything..." className="flex-1 bg-transparent outline-none text-white text-[15px] placeholder:text-white/50" />
+        <button type="submit" className="bg-gradient-to-r from-[#7ED0C5] to-[#E87EA0] text-black font-bold px-4 py-2 rounded-full text-[14px] shrink-0">Send</button>
       </form>
     </div>
   );
