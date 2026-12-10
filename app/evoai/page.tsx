@@ -12,7 +12,7 @@ export default function EvoAI() {
     if (!input.trim()) return;
     const q = input;
     setInput("");
-    setMessages((m) => [...m, { role: "user", text: q }, { role: "ai", text: "Got it: " + q }]);
+    setMessages((m) => [...m, { role: "user", text: q }, { role: "ai", text: "Got it: " + q + ". I am EvoAI, how can I help you?" }]);
   }
 
   return (
@@ -26,14 +26,13 @@ export default function EvoAI() {
       <div className="flex-1 mt-4 space-y-3">
         {messages.map((msg, i) => (
           <div key={i} className={msg.role === "user" ? "flex justify-end" : "flex justify-start"}>
-            <div className={msg.role === "user" ? "bg-[#0a3d91] text-white rounded-[18px] px-4 py-2 max-w-[80%] text-[14px]" : "bg-white rounded-[18px] px-4 py-2 max-w-[80%] text-[14px] shadow-sm"}>
+            <div className={msg.role === "user" ? "bg-[#0a3d91] text-white rounded-[18px] px-4 py-3 max-w-[80%] text-[14px]" : "bg-white text-black rounded-[18px] px-4 py-3 max-w-[80%] text-[14px] shadow-sm"}>
               {msg.text}
             </div>
           </div>
         ))}
       </div>
 
-      {/* ASK BOX - SAME AS YOUR PICTURE */}
       <form onSubmit={send} className="fixed bottom-4 left-3 right-3 flex items-center gap-2">
         <div className="flex-1 bg-[#3B3B3B] rounded-full px-4 py-3 flex items-center gap-2">
           <button type="button" onClick={() => fileRef.current?.click()} className="text-white text-[26px] leading-none shrink-0">+</button>
