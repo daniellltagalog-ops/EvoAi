@@ -780,16 +780,14 @@ if (!isLoggedIn) {
             onChange={handleFileChange}
             className="hidden"
           />
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-
-       <textarea
+            <input
+           value={input}
+           onChange={(e) => setInput(e.target.value)}
+           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
+           placeholder="Ask EvoAI anything..."
+           className="flex-1 bg-transparent outline-none text-sm text-zinc-100 placeholder:text-zinc-500"
+           />
+         <textarea
           rows={1}
           value={input}
           onChange={(e) => {
