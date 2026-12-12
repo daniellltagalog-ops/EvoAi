@@ -1,12 +1,22 @@
-export default function BalanceCard({ balance }: { balance: number }) {
+// components/BalanceCard.tsx - BALANCE, puti, Green
+export default function BalanceCard({
+  balance,
+  weekGain,
+}: {
+  balance: number;
+  weekGain: number;
+}) {
   return (
-    <div className="bg-white rounded-[20px] p-5 shadow">
-      <p className="text-[11px] tracking-[2px] text-slate-500 font-bold">BALANCE</p>
-      <p className="text-[38px] font-extrabold text-[#0b1220] leading-tight">
-        ₱{balance.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
+    <div className="bg-white text-black rounded-[20px] p-5">
+      <p className="text-[11px] tracking-widest text-gray-500 bg-gray-100 inline-block px-2 py-1 rounded-full">
+        BALANCE
       </p>
-      {/* Green - sundog lang, pero 0 na */}
-      <p className="text-[#00a86b] font-bold text-[13px] mt-1">↗ +₱0.00 this week</p>
+      <p className="text-[42px] font-bold leading-none mt-2">
+        ₱{balance.toFixed(2)}
+      </p>
+      <p className="text-[#00B686] text-[15px] mt-2 font-medium">
+        ↗ +₱{weekGain.toFixed(2)} this week
+      </p>
     </div>
-  )
+  );
 }
