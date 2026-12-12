@@ -1,51 +1,42 @@
-"use client"
-import { useState } from "react"
-import BalanceCard from "@/components/BalanceCard"
-import RecentActivity from "@/components/RecentActivity"
-import BottomNav from "@/components/BottomNav"
+// app/wallet/page.tsx - Wallet, naay imong bahin
+"use client";
+import { useState } from "react";
 
-export default function WalletPage(){
-  const [balance] = useState(0)
-  const [transactions] = useState<any[]>([])
+export default function WalletPage() {
+  const [balance, setBalance] = useState(0);
+  const [myFee, setMyFee] = useState(0); // imoha - 2
+  const [greenInvest, setGreenInvest] = useState(0); // green - 3
 
   return (
-    <main className="min-h-screen bg-[#0b1220] pb-32 relative">
-      {/* Green glow sa taas - same color */}
-      <div className="absolute top-0 left-0 right-0 h-[180px] bg-gradient-to-b from-[#00c98a]/40 to-transparent pointer-events-none" />
+    <div className="min-h-screen bg-[#0A1F33] text-white p-4">
+      <h1 className="text-[32px] font-bold text-center">Wallet</h1>
 
-      {/* TOP - Wallet + Bell + Profile mag tapad */}
-      <div className="relative flex items-center justify-between px-5 pt-5">
-        <div className="w-10" />
-        <h1 className="text-white text-[28px] font-bold">Wallet</h1>
-        <div className="flex items-center gap-3">
-          <button className="text-white text-[22px]">🔔</button>
-          <div className="w-10 h-10 rounded-full border border-white/60 flex items-center justify-center text-white text-[18px]">○</div>
-        </div>
+      {/* BALANCE - pareha sa Home */}
+      <div className="bg-white text-black rounded-[20px] p-5 mt-4">
+        <p className="text-[11px]">BALANCE</p>
+        <p className="text-[42px] font-bold">₱{balance.toFixed(2)}</p>
+        <p className="text-[#00B686]">↗ +₱{greenInvest.toFixed(2)} this week</p>
       </div>
 
-      <div className="px-4 mt-4 space-y-5">
-        <BalanceCard balance={balance} />
-        
-        {/* Cash In / Transfer / Cash Out - sakto na */}
-        <div className="grid grid-cols-3 gap-3">
-          <button className="bg-[#00c98a] rounded-[18px] py-5 flex flex-col items-center gap-2">
-            <span className="text-[24px]">💳</span>
-            <span className="text-black font-bold text-[14px]">Cash In</span>
-          </button>
-          <button className="bg-white/5 border border-[#00c98a]/40 rounded-[18px] py-5 flex flex-col items-center gap-2">
-            <span className="text-[24px] text-[#00c98a]">⇄</span>
-            <span className="text-white font-bold text-[14px]">Transfer</span>
-          </button>
-          <button className="bg-white/5 border border-[#00c98a]/40 rounded-[18px] py-5 flex flex-col items-center gap-2">
-            <span className="text-[24px] text-[#00c98a]">⬆️</span>
-            <span className="text-white font-bold text-[14px]">Cash Out</span>
-          </button>
+      {/* IMONG BAHIN - ikaw ra makakita ani */}
+      <div className="bg-white text-black rounded-[20px] p-5 mt-4">
+        <p className="font-bold text-[16px]">Akong Kita</p>
+        <div className="flex justify-between mt-3">
+          <p>Imoha - 2 kada 100</p>
+          <p className="font-bold">₱{myFee.toFixed(2)}</p>
         </div>
-
-        <RecentActivity transactions={transactions} />
+        <div className="flex justify-between mt-2">
+          <p>Green Invest - 3 kada 100</p>
+          <p className="font-bold text-[#00B686]">₱{greenInvest.toFixed(2)}</p>
+        </div>
+        <p className="text-xs text-gray-500 mt-3">
+          Fee FINAL: 5% - Cash In, Transfer, Cash Out pareha ra
+        </p>
       </div>
 
-      <BottomNav />
-    </main>
-  )
+      {/* Recent Activity */}
+      <h2 className="text-[22px] font-bold mt-6">Recent Activity</h2>
+      <p className="text-gray-400 text-sm mt-2">Wala pa.</p>
+    </div>
+  );
 }
