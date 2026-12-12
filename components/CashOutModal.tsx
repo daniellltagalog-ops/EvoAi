@@ -1,19 +1,41 @@
-'use client'
-import { useState } from 'react'
+// components/CashOutModal.tsx - Cash Out, Fee 5%
+"use client";
+import { useState } from "react";
 
-export default function CashOutModal({ onClose }: { onClose: () => void }) {
-  const [amount, setAmount] = useState('')
+export default function CashOutModal({
+  onClose,
+  onConfirm,
+}: {
+  onClose: () => void;
+  onConfirm: (amount: number) => void;
+}) {
+  const [amount, setAmount] = useState("");
+  const num = Number(amount) || 0;
+  const fee = num * 0.05;
+
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: '20px' }}>
-      <div style={{ background: 'white', color: 'black', borderRadius: '20px', padding: '20px', width: '100%', maxWidth: '360px', textAlign: 'center' }}>
-        <h2 style={{ margin: '0 0 10px 0' }}>Cash Out</h2>
-        <p style={{ color: '#666', fontSize: '13px' }}>Example ra ni bro, dili tinuod nga kwarta</p>
-
-        <input value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="Enter amount" type="number" style={{ width: '100%', padding: '12px', borderRadius: '12px', border: '1px solid #ccc', marginTop: '15px', boxSizing: 'border-box' }} />
-
-        <button onClick={() => alert(`Cash Out Example: ₱${amount}`)} style={{ marginTop: '15px', width: '100%', padding: '12px', background: '#ff4757', color: 'white', border: 'none', borderRadius: '12px', fontWeight: 'bold' }}>Confirm Cash Out</button>
-        <button onClick={onClose} style={{ marginTop: '10px', width: '100%', padding: '12px', background: '#eee', border: 'none', borderRadius: '12px' }}>Close</button>
+    <div className="fixed inset-0 bg-black/70 flex items-end justify-center z-50">
+      <div className="bg-white text-black w-full rounded-t-[20px] p-5">
+        <p className="font-bold text-[20px]">Cash Out</p>
+        <p className="text-sm text-gray-500">Fee 5% - 2 imoha, 3 green</p>
+        <input
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          type="number"
+          placeholder="₱0"
+          className="w-full border rounded-xl p-3 mt-3 text-[20px]"
+        />
+        {num > 0 && <p className="text-sm mt-2">Fee: ₱{fee.toFixed(2)}</p>}
+        <button
+          onClick={() => onConfirm(num)}
+          className="w-full bg-[#0A1F33] text-white py-3 rounded-xl font-bold mt-3"
+        >
+          Confirm Cash Out
+        </button>
+        <button onClick={onClose} className="w-full py-2 mt-2 text-gray-500">
+          Cancel
+        </button>
       </div>
     </div>
-  )
+  );
 }
