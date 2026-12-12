@@ -1,21 +1,33 @@
-import Link from "next/link"
-export default function BottomNav(){
+// components/BottomNav.tsx - 5 tabs, pareha sa imong pic + Grocery
+"use client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+export default function BottomNav() {
+  const path = usePathname();
+
+  const tabs = [
+    { name: "Home", href: "/", icon: "🏠" },
+    { name: "Stats", href: "/wallet", icon: "📊" },
+    { name: "Cards", href: "/wallet", icon: "💳" },
+    { name: "Grocery", href: "/grocery", icon: "🛒" },
+    { name: "Profile", href: "/wallet", icon: "👤" },
+  ];
+
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-[#0b1220] border-t border-white/10 flex justify-around py-3">
-      <Link href="/" className="flex flex-col items-center text-[#00c98a]">
-        {/* BALAY nga icon, dili emoji */}
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 12h3v9h6v-6h2v6h6v-9h3L12 2z"/></svg>
-        <span className="text-[11px] font-bold">Home</span>
-      </Link>
-      <Link href="/wallet" className="flex flex-col items-center text-slate-400">
-        <span className="text-[20px]">≈</span><span className="text-[11px]">Stats</span>
-      </Link>
-      <Link href="/wallet" className="flex flex-col items-center text-slate-400">
-        <span className="text-[20px]">≡</span><span className="text-[11px]">Cards</span>
-      </Link>
-      <Link href="/profile" className="flex flex-col items-center text-slate-400">
-        <span className="text-[20px]">○</span><span className="text-[11px]">Profile</span>
-      </Link>
+    <div className="fixed bottom-0 left-0 right-0 bg-white flex justify-around py-3 border-t shadow-lg z-50">
+      {tabs.map((t) => (
+        <Link
+          key={t.name}
+          href={t.href}
+          className={`flex flex-col items-center text-[11px] font-medium ${
+            path === t.href ? "text-[#00B686]" : "text-gray-400"
+          }`}
+        >
+          <span className="text-[22px]">{t.icon}</span>
+          {t.name}
+        </Link>
+      ))}
     </div>
-  )
+  );
 }
