@@ -1,25 +1,15 @@
-export default function RecentActivity() {
-  const items = [
-    { title: 'Grocery - SM Market', time: 'Today, 10:24 AM', amount: '-₱1,200.00', color: '#fff', icon: '🛒' },
-    { title: 'Cash In - Maya', time: 'Yesterday, 4:12 PM', amount: '+₱2,000.00', color: '#2FE8A0', icon: '↓' },
-    { title: 'Transfer to Jamie R.', time: 'Yesterday, 1:08 PM', amount: '-₱500.00', color: '#fff', icon: '▭' },
-  ]
+export default function RecentActivity({ transactions }: { transactions: any[] }) {
   return (
-    <div style={{ marginTop: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ color: 'white', fontSize: 22, margin: 0 }}>Recent Activity</h3>
-        <span style={{ color: '#2FE8A0', fontSize: 14, fontWeight: 600 }}>See All</span>
+    <div>
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-white text-[20px] font-bold">Recent Activity</h2>
+        <button className="text-[#00c98a] text-[13px] font-bold">See All</button>
       </div>
-      {items.map((it) => (
-        <div key={it.title} style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 0' }}>
-          <div style={{ width: 48, height: 48, borderRadius: '50%', border: '1px solid #2FE8A0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2FE8A0', fontSize: 20 }}>{it.icon}</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ color: 'white', fontWeight: 600, fontSize: 16 }}>{it.title}</div>
-            <div style={{ color: '#8FA6B8', fontSize: 13 }}>{it.time}</div>
-          </div>
-          <div style={{ color: it.color, fontWeight: 700, fontSize: 16 }}>{it.amount}</div>
+      {transactions.length === 0 ? (
+        <div className="bg-white/5 rounded-[16px] p-5 text-center text-slate-400 text-[13px]">
+          Wala pa kay activity. Mag Cash In ka una.
         </div>
-      ))}
+      ) : null}
     </div>
   )
 }
