@@ -1,1 +1,0 @@
-export type Transaction = { id: string; amount: number; type: "in" | "out" | "transfer"; channel?: string; date: string }
