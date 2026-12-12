@@ -1,15 +1,10 @@
-// app/layout.tsx
-import BottomNav from "@/components/BottomNav";
 import "./globals.css";
+import BottomNav from "../components/BottomNav";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-[#F5F5F5] text-black pb-[80px]">
+      <body className="pb-20 bg-gray-50">
         {children}
         <BottomNav />
       </body>
