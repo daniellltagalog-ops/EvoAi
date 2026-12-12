@@ -1,10 +1,12 @@
 export default function BalanceCard({ balance }: { balance: number }) {
   return (
-    <div style={{ background: 'white', color: 'black', borderRadius: '16px', padding: '20px' }}>
-      <p style={{ fontSize: '12px', color: '#888', margin: 0 }}>AVAILABLE BALANCE</p>
-      <h2 style={{ fontSize: '38px', margin: '5px 0' }}>₱{balance.toLocaleString('en-PH', { minimumFractionDigits: 2 })}</h2>
-      <p style={{ color: 'green', margin: 0 }}>GCash QR Enabled</p>
-      <p style={{ color: '#888', fontSize: '12px', margin: '5px 0 0 0' }}>EvoPay Wallet</p>
+    <div className="bg-white rounded-[20px] p-5 shadow">
+      <p className="text-[11px] tracking-[2px] text-slate-500 font-bold">BALANCE</p>
+      <p className="text-[38px] font-extrabold text-[#0b1220] leading-tight">
+        ₱{balance.toLocaleString("en-PH", { minimumFractionDigits: 2 })}
+      </p>
+      {/* Green - sundog lang, pero 0 na */}
+      <p className="text-[#00a86b] font-bold text-[13px] mt-1">↗ +₱0.00 this week</p>
     </div>
   )
 }
